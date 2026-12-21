@@ -930,6 +930,8 @@
  var SEZIONI = ['65121286'];
  var SALTA = ['regolamento', 'modello', 'leggere', 'prestavolt', 'elenco', 'importante', 'annuncio', 'info', 'dark mode', 'forumfree', 'app ', 'guida', 'tutorial'];
  var QUANTI = 0, SECONDI = 7;
+ /* le coppie da mostrare vicine: basta un nome a testa, come compare nella scheda */
+ var COPPIE = [['Nazir', 'Kovu'], ['Perseus', 'Noah'], ['Ezekiel', 'Leander'], ['Jaanus', 'Helena'], ['Lucien', 'Caspian'], ['Hyde', 'Victor'], ['Kieran', 'Caleb']];
  /* ===== fine della parte da modificare ===== */
  function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
  function el(t, css, testo) { var e = document.createElement(t); if (css) { e.style.cssText = imp(css); } if (testo) { e.textContent = testo; } return e; }
@@ -946,12 +948,25 @@
    });
   }).catch(function () { return null; });
  }
+
+ function parole(n) { return norm(n).split(/[^a-z0-9]+/).filter(function (x) { return x.length !== 0; }); }
+ function ordina(T) {
+  var r = seme(giorno()), usati = {}, unita = [], soli = [];
+  function trova(nome) { var k = norm(nome), f = -1; T.forEach(function (p, i) { if (f === -1) { if (!usati[i]) { if (parole(p.nome).indexOf(k) !== -1) { f = i; } } } }); return f; }
+  COPPIE.forEach(function (c) { var a = trova(c[0]); if (a === -1) { return; } usati[a] = 1; var b = trova(c[1]); if (b === -1) { delete usati[a]; return; } usati[b] = 1; unita.push([T[a], T[b]]); });
+  T.forEach(function (p, i) { if (!usati[i]) { soli.push(p); } });
+  for (var i = soli.length - 1; i !== 0 && i !== -1; i--) { var j = Math.floor(r() * (i + 1)), x = soli[i]; soli[i] = soli[j]; soli[j] = x; }
+  for (var k = 0; Math.sign(soli.length - k) === 1; k = k + 2) { unita.push(soli.slice(k, k + 2)); }
+  for (var q = unita.length - 1; q !== 0 && q !== -1; q--) { var w = Math.floor(r() * (q + 1)), y = unita[q]; unita[q] = unita[w]; unita[w] = y; }
+  var dispari = unita.filter(function (u) { return u.length === 1; }), pari = unita.filter(function (u) { return u.length !== 1; });
+  var L = []; pari.concat(dispari).forEach(function (u) { u.forEach(function (p) { L.push(p); }); }); return L;
+ }
  function seme(s) { var n = 7; for (var i = 0; i !== s.length; i++) { n = (n * 31 + s.charCodeAt(i)) % 2147483647; } return function () { n = (n * 16807) % 2147483647; return n / 2147483647; }; }
 
  box.textContent = '';
- box.style.cssText = imp('display:block;width:100%;margin:0;box-sizing:border-box;padding:16px 16px 14px;text-align:center;');
- box.appendChild(el('div', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:.45em;color:#E5197E;text-shadow:0 0 8px rgba(229,25,126,.5);margin:0 0 12px;', 'THE FACES OF NEW ORLEANS'));
- var scena = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:center;gap:16px;margin:0;transition:opacity .6s ease;');
+ box.style.cssText = imp('display:block;width:100%;margin:0;box-sizing:border-box;padding:12px 12px 10px;text-align:center;');
+ box.appendChild(el('div', 'font:500 10px Cinzel,Georgia,serif;letter-spacing:.45em;color:#E5197E;text-shadow:0 0 8px rgba(229,25,126,.5);margin:0 0 10px;', 'THE FACES OF NEW ORLEANS'));
+ var scena = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,140px));justify-content:center;gap:12px;margin:0;transition:opacity .6s ease;');
  box.appendChild(scena);
  var punti = el('div', 'display:flex;justify-content:center;gap:8px;margin:12px 0 0;');
  box.appendChild(punti);
@@ -959,13 +974,13 @@
 
  function stretto() { return window.innerWidth === Math.min(window.innerWidth, 560); }
  function carta(p) {
-  var a = el('a', 'display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;text-decoration:none;color:#E8DCCB;');
+  var a = el('a', 'display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;text-decoration:none;color:#E8DCCB;');
   a.href = '/?t=' + p.id;
   var f = el('div', 'width:100%;aspect-ratio:3 / 4;margin:0;border:1px solid rgba(201,163,94,.45);background:#000 center top / cover no-repeat;box-shadow:0 8px 20px rgba(0,0,0,.55);filter:saturate(1.05);transition:filter .4s ease,border-color .4s ease;');
   f.style.setProperty('background-image', 'url(' + JSON.stringify(p.gif) + ')', 'important');
   a.appendChild(f);
-  a.appendChild(el('div', 'font:italic 600 20px/1.15 \x27Cormorant Garamond\x27,Georgia,serif;color:#D4AF6A;margin:6px 0 0;', p.nome));
-  if (p.lavoro) { a.appendChild(el('div', 'font:15px Georgia,serif;color:#cfc4b8;margin:0;', p.lavoro)); }
+  a.appendChild(el('div', 'font:italic 600 16px/1.15 \x27Cormorant Garamond\x27,Georgia,serif;color:#D4AF6A;margin:4px 0 0;', p.nome));
+  if (p.lavoro) { a.appendChild(el('div', 'font:12px/1.3 Georgia,serif;color:#cfc4b8;margin:0;', p.lavoro)); }
   if (p.fazione) { a.appendChild(el('div', 'font:500 9px Cinzel,Georgia,serif;letter-spacing:.25em;text-transform:uppercase;color:' + (p.col || '#a08a96') + ';margin:0;', p.fazione)); }
   a.onmouseenter = function () { f.style.setProperty('border-color', '#E5197E', 'important'); };
   a.onmouseleave = function () { f.style.setProperty('border-color', 'rgba(201,163,94,.45)', 'important'); };
@@ -974,11 +989,11 @@
  function avvia(L) {
   if (L.length === 0) { scena.textContent = ''; scena.appendChild(el('div', 'grid-column:1 / -1;font:italic 15px Georgia,serif;color:#a08a96;padding:30px 0;', 'Stanotte la citt\u00e0 \u00e8 vuota')); return; }
   var pos = 0, fermo = false;
-  function passo() { return stretto() ? 2 : 4; }
+  function passo() { return stretto() ? 2 : 6; }
   function mostra() {
-   var n = passo(); scena.style.setProperty('grid-template-columns', 'repeat(' + n + ',minmax(0,220px))', 'important');
+   var n = passo(); scena.style.setProperty('grid-template-columns', 'repeat(' + n + ',minmax(0,140px))', 'important');
    scena.textContent = '';
-   for (var i = 0; i !== Math.min(n, L.length); i++) { scena.appendChild(carta(L[(pos + i) % L.length])); }
+   for (var i = 0; i !== Math.min(n, L.length - pos); i++) { scena.appendChild(carta(L[pos + i])); }
    punti.textContent = '';
    var tot = Math.ceil(L.length / n);
    for (var j = 0; j !== tot; j++) {
@@ -995,7 +1010,7 @@
   setInterval(function () { if (fermo) { return; } if (document.hidden) { return; } pos = (pos + passo()) % L.length; if (pos % passo() !== 0) { pos = 0; } cambia(); }, SECONDI * 1000);
  }
 
- var chiave = 'nf-vetrina2-' + giorno(), salvati = null;
+ var chiave = 'nf-vetrina3-' + giorno(), salvati = null;
  try { salvati = JSON.parse(sessionStorage.getItem(chiave) || 'null'); } catch (e) { salvati = null; }
  if (salvati) { avvia(salvati); return; }
  Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })).then(function (docs) {
@@ -1012,8 +1027,6 @@
     visti[m[1]] = true; C.push({ id: m[1], nome: t });
    }
   });
-  var r = seme(giorno());
-  for (var i = C.length - 1; i !== 0 && i !== -1; i--) { var j = Math.floor(r() * (i + 1)), x = C[i]; C[i] = C[j]; C[j] = x; }
   var prova = QUANTI === 0 ? C : C.slice(0, QUANTI + 4);
   return Promise.all(prova.map(function (p) { return leggi('/?t=' + p.id).then(function (d) {
    var sc = d ? d.querySelector('.nfsc') : null; if (!sc) { return null; }
@@ -1025,7 +1038,7 @@
    for (var q = 0; q !== bx.length; q++) { if (tx(bx[q].querySelector('h4')).indexOf('Fazione') === 0) { var ps = bx[q].querySelectorAll('p'); if (ps.length === 1) { var sp = ps[0].querySelector('span'); faz = tx(sp); col = sp ? (sp.getAttribute('style') || '').replace(/.*color:\s*([#a-z0-9]+).*/i, '$1') : ''; } } }
    return { id: p.id, nome: vuoto(nome) ? p.nome : nome, gif: img.getAttribute('src'), lavoro: vuoto(lav) ? '' : lav, fazione: vuoto(faz) ? '' : faz, col: /^#[0-9a-f]{3,8}$/i.test(col) ? col : '' };
   }); })).then(function (R) {
-   var L = R.filter(function (x) { return x; }); if (QUANTI !== 0) { L = L.slice(0, QUANTI); }
+   var L = ordina(R.filter(function (x) { return x; })); if (QUANTI !== 0) { L = L.slice(0, QUANTI); }
    try { sessionStorage.setItem(chiave, JSON.stringify(L)); } catch (e) {}
    avvia(L);
   });
