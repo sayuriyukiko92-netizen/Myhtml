@@ -1044,3 +1044,128 @@
   });
  });
 })();
+
+/* ===== Mappa della citta ===== */
+(function () {
+ var box = document.querySelector('.nf-mappa');
+ if (!box) { return; }
+ /* ===== da modificare: i luoghi della mappa ['nome', 'tipo', 'quartiere', 'link', 'riga', x, y, 'colore della fazione']
+    tipi: locale, luogo, cimitero, fazione - x e y vanno da 0 a 1000 e da 0 a 640 ===== */
+ var LUOGHI = [
+  ['Caf\u00e9 Lune', 'locale', 'French Quarter \u00b7 Decatur Street', '/?t=81240068', 'Aperto giorno e notte, beignets, caf\u00e9 au lait e Mama Babette che sa tutto di tutti', 640, 395],
+  ['Hotel Belladonna', 'locale', 'French Quarter \u00b7 Royal Street', '/?t=81240108', 'Reception aperta giorno e notte, il Bar S\u00e9raphine dalle 18', 560, 360],
+  ['Le Masque Rouge', 'locale', 'French Quarter \u00b7 un vicolo dietro Bourbon Street', '/?t=81240001', 'Dalle 23 alle 5, solo con la maschera ( e la parola d\u2019ordine giusta)', 505, 330],
+  ['The Velvet Saint', 'locale', 'French Quarter \u00b7 Bourbon Street', '/?t=81239953', 'Dalle 18 all\u2019alba, musica dal vivo e Delphine che canta', 545, 300],
+  ['Ink \u0026 Bones', 'locale', 'French Quarter \u00b7 Lower Decatur Street', '/?t=81240483', 'Lo studio di Rosalie, che il 2 novembre non tatua mai', 685, 360],
+  ['Libreria Pirate\u2019s Alley', 'locale', 'French Quarter \u00b7 Pirate\u2019s Alley', '/?t=81242082', 'Lucien e la stanza chiusa, da cui i libri tornano sempre', 590, 330],
+  ['Teatro Sainte-C\u00e9cile', 'locale', 'French Quarter', '/?t=81240028', 'Il palco numero 5 \u00e8 ancora prenotato, dal 1891', 460, 370],
+  ['Commander\u2019s Table', 'locale', 'Garden District \u00b7 Washington Avenue', '/?t=81242103', 'Cena dalle 19 alle 23, giacca richiesta, e il tavolo 13 sempre prenotato', 300, 455],
+  ['The Blue Bayou', 'locale', 'Marigny \u00b7 Frenchmen Street', '/?t=81244400', 'Jazz dal vivo ogni sera, dalle 20 all\u2019alba', 715, 300],
+  ['The Rusty Anchor', 'locale', 'Lower Ninth Ward \u00b7 lungo il canale', '/?t=81255260', 'Big Lou, solo contanti, aperto quando la luce \u00e8 accesa', 860, 350],
+  ['Thibodeaux Pawn \u0026 Loan', 'locale', 'Mid-City', '/?t=81240096', 'Il banco dei pegni di Earl, dove finisce tutto quello che nessuno ritira', 360, 250],
+  ['Botanica Marie', 'locale', 'Trem\u00e9', '/?t=81244553', 'Gris-gris, candele e polvere di cimitero, dai Toussaint', 470, 250],
+  ['Pit', 'locale', 'Lower Ninth Ward', '/?t=81255356', 'La fossa dei combattimenti, Tooth e le scommesse', 920, 300],
+  ['Jackson Square', 'luogo', 'French Quarter', '/?t=81240484', 'Tarocchi, musicisti di strada e la donna d\u2019argento', 615, 365],
+  ['Cattedrale di St. Louis', 'luogo', 'French Quarter \u00b7 Jackson Square', '/?t=81258727', 'P\u00e8re Gilbert, Aurore all\u2019organo e il registro dei rifugi', 605, 335],
+  ['Ottavo Distretto', 'luogo', 'French Quarter \u00b7 Royal Street', '/?t=81257351', 'La polizia del Quarter, il sergente Pruitt e la detective Vall\u00e9e', 530, 390],
+  ['Congo Square', 'luogo', 'Trem\u00e9', '/?t=81244417', 'I tamburi della domenica, e quelli che suonano da soli', 440, 300],
+  ['Tulane', 'luogo', 'Uptown', '/?t=81257355', 'L\u2019universit\u00e0, gli archivi e il professor Delmas', 170, 430],
+  ['Ochsner', 'luogo', 'Jefferson Highway', '/?t=81257342', 'L\u2019ospedale, i turni di notte e la banca del sangue', 95, 475],
+  ['Lower Ninth Ward', 'luogo', 'Lower Ninth Ward', '/?t=81255369', 'Case vuote dall\u2019uragano, e diciassette gradini nel campo d\u2019erba', 900, 380],
+  ['Bayou', 'luogo', 'verso Honey Island', '/?t=81257333', 'Il molo di Odette, il feu follet e il mostro di Honey Island', 955, 140],
+  ['Cimitero di Lafayette n. 1', 'cimitero', 'Garden District', '/?t=81242093', 'Le tombe imbiancate da Cl\u00e9ment, e quelle che si aprono da sole', 345, 420],
+  ['Cimitero di St. Louis n. 1', 'cimitero', 'Trem\u00e9 \u00b7 Basin Street', '/?t=81244891', 'La tomba di Marie Laveau, e nemmeno una tomba aperta', 480, 330],
+  ['Maison Sans-Soleil', 'fazione', 'Esplanade Avenue', '/?t=81257357', 'Vampiri \u00b7 la corte del Principe, con le imposte sempre chiuse', 545, 215, '#D04A5C'],
+  ['Les Sept Chandelles', 'fazione', 'Algiers Point', '/?t=81257514', 'Streghe \u00b7 sull\u2019altra sponda del fiume, tra le casette vittoriane e i portici con le sedie a dondolo', 660, 520, '#B394DA'],
+  ['Le Vieux Camp', 'fazione', 'palude di Manchac', '/?t=81257986', 'Lupi Mannari \u00b7 tra cipressi morti e acqua nera, ci si arriva solo in barca o a piedi', 50, 135, '#D2A36E'],
+  ['Garage Delacroix', 'fazione', 'Bywater', '/?t=81258005', 'Cacciatori \u00b7 il garage dei Delacroix', 790, 395, '#9CB894'],
+  ['Crossroads Motel', 'fazione', 'Airline Highway', '/?t=81258030', 'Demoni \u00b7 l\u2019insegna che non si spegne mai, e la stanza 6', 120, 255, '#E2703F'],
+  ['Le Ch\u00eane qui Chante', 'fazione', 'City Park', '/?t=81257524', 'Celestiali \u00b7 tra le querce secolari di City Park', 430, 150, '#A4D0E4']
+ ];
+ /* ===== fine della parte da modificare ===== */
+ var TIPI = { locale: ['Locali', '\u266b', '#D4AF6A'], luogo: ['Luoghi', '\u25c6', '#B6FF3B'], cimitero: ['Cimiteri', '\u271d', '#cfc4b8'], fazione: ['Fazioni', '\u2726', '#E5197E'] };
+ function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
+ function el(t, css, testo) { var b = t === 'button', e = document.createElement(b ? 'div' : t); if (b) { e.setAttribute('role', 'button'); e.tabIndex = 0; e.addEventListener('keydown', function (k) { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); e.click(); } }); } if (css) { e.style.cssText = imp((b ? 'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;user-select:none;cursor:pointer;' : '') + css); } if (testo) { e.textContent = testo; } return e; }
+ function col(p) { return p[7] || TIPI[p[1]][2]; }
+
+ var filtro = 'tutti', scelto = -1;
+ box.textContent = '';
+ box.style.cssText = imp('display:block;max-width:900px;margin:18px auto;box-sizing:border-box;padding:20px 18px 18px;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 8px 22px rgba(0,0,0,.5);font-family:Georgia,serif;color:#E8DCCB;text-align:center;');
+ box.appendChild(el('div', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:.35em;color:#D4AF6A;', '\u2726 THE NIGHTFALL SOCIETY \u2726'));
+ box.appendChild(el('div', 'font:400 46px/1.05 \x27Pirata One\x27,Georgia,serif;color:#ffd6ea;text-shadow:0 0 8px #E5197E,0 0 18px rgba(229,25,126,.55);margin:4px 0 0;', 'New Orleans'));
+ box.appendChild(el('div', 'font:italic 18px \x27Cormorant Garamond\x27,Georgia,serif;color:#cfc4b8;margin:0 0 14px;', 'every street has a secret'));
+ var filtri = el('div', 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px;');
+ box.appendChild(filtri);
+ var tela = el('div', 'position:relative;width:100%;margin:0;border:1px solid rgba(201,163,94,.45);border-radius:6px;overflow:hidden;background:#0d0a0c;');
+ box.appendChild(tela);
+ var leg = el('div', 'display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:12px 0 0;font:13px Georgia,serif;color:#cfc4b8;');
+ box.appendChild(leg);
+ var elenco = el('div', 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 0;');
+ box.appendChild(elenco);
+ var scheda = el('div', 'display:none;margin:14px 0 0;padding:14px 16px;border:1px solid rgba(201,163,94,.5);border-radius:6px;background:rgba(0,0,0,.3);text-align:left;');
+ box.appendChild(scheda);
+
+ var NS = 'http://www.w3.org/2000/svg';
+ function sv(t, a) { var e = document.createElementNS(NS, t); for (var k in a) { e.setAttribute(k, a[k]); } return e; }
+ var svg = sv('svg', { viewBox: '0 0 1000 640', preserveAspectRatio: 'xMidYMid meet' });
+ svg.style.cssText = imp('display:block;width:100%;height:auto;');
+ var defs = sv('defs', {});
+ var pat = sv('pattern', { id: 'nfm-trama', width: '26', height: '26', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+ pat.appendChild(sv('rect', { width: '26', height: '26', fill: '#120c0f' }));
+ pat.appendChild(sv('rect', { width: '13', height: '13', fill: '#17101a' }));
+ pat.appendChild(sv('path', { d: 'M0 0 H26 M0 0 V26', stroke: '#2a1c22', 'stroke-width': '1' }));
+ defs.appendChild(pat);
+ svg.appendChild(defs);
+ svg.appendChild(sv('rect', { width: '1000', height: '640', fill: 'url(#nfm-trama)' }));
+ [['M0,250 L1000,180', 1], ['M0,330 L1000,300', 1], ['M120,90 L300,600', 1], ['M380,90 L430,560', 1], ['M560,90 L470,470', 1], ['M700,140 L840,560', 1], ['M260,480 L620,330', 1]].forEach(function (s) { svg.appendChild(sv('path', { d: s[0], stroke: '#5a4630', 'stroke-width': '1.2', opacity: '.55', fill: 'none' })); });
+ svg.appendChild(sv('path', { d: 'M0,0 H1000 V70 C820,110 640,70 470,95 C300,120 150,85 0,105 Z', fill: '#10232c', stroke: '#8a6a3a', 'stroke-width': '1.5' }));
+ svg.appendChild(sv('path', { d: 'M0,520 C140,600 300,610 410,520 C500,445 560,425 640,455 C720,485 700,590 800,575 C890,560 930,455 1000,430', fill: 'none', stroke: '#8a6a3a', 'stroke-width': '46', 'stroke-linecap': 'round' }));
+ svg.appendChild(sv('path', { d: 'M0,520 C140,600 300,610 410,520 C500,445 560,425 640,455 C720,485 700,590 800,575 C890,560 930,455 1000,430', fill: 'none', stroke: '#10232c', 'stroke-width': '42', 'stroke-linecap': 'round' }));
+ svg.appendChild(sv('path', { d: 'M830,250 L845,470', stroke: '#10232c', 'stroke-width': '9', fill: 'none' }));
+ [['LAKE PONTCHARTRAIN', 500, 42], ['MISSISSIPPI', 210, 600], ['FRENCH QUARTER', 575, 420], ['MARIGNY', 715, 330], ['TREM\u00c9', 455, 275], ['GARDEN DISTRICT', 320, 485], ['UPTOWN', 170, 400], ['MID-CITY', 340, 225], ['CITY PARK', 430, 180], ['ESPLANADE AVE', 590, 240], ['BYWATER', 790, 425], ['LOWER NINTH', 905, 410], ['ALGIERS POINT', 660, 555], ['AIRLINE HWY', 120, 225], ['\u2190 MANCHAC', 70, 165], ['HONEY ISLAND \u2192', 935, 170]].forEach(function (l) {
+  var t = sv('text', { x: l[1], y: l[2], 'text-anchor': 'middle', fill: '#c9a35e', opacity: '.75' }); t.style.cssText = imp('font:600 11px Cinzel,Georgia,serif;letter-spacing:2px;'); t.textContent = l[0]; svg.appendChild(t);
+ });
+ var g = sv('g', { transform: 'translate(950,560)', fill: 'none', stroke: '#c9a35e', opacity: '.8' });
+ g.appendChild(sv('path', { d: 'M0,-28 L5,0 L0,28 L-5,0 Z', fill: '#c9a35e' }));
+ g.appendChild(sv('circle', { r: '16' }));
+ var n = sv('text', { y: '-34', 'text-anchor': 'middle', fill: '#c9a35e', stroke: 'none' }); n.style.cssText = imp('font:600 11px Cinzel,Georgia,serif;'); n.textContent = 'N'; g.appendChild(n);
+ svg.appendChild(g);
+ tela.appendChild(svg);
+
+ var PIN = [], CHIP = [];
+ LUOGHI.forEach(function (p, i) {
+  var c = col(p);
+  var b = el('button', 'position:absolute;left:' + (p[5] / 10) + '%;top:' + (p[6] / 6.4) + '%;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border-radius:50%;border:2px solid ' + c + ';background:rgba(13,10,12,.92);color:' + c + ';font:15px/1 Georgia,serif;box-shadow:0 0 8px rgba(0,0,0,.8);transition:transform .2s,box-shadow .2s;z-index:2;', TIPI[p[1]][1]);
+  b.title = p[0]; b.setAttribute('aria-label', p[0]);
+  b.onclick = function () { scegli(i); };
+  tela.appendChild(b); PIN.push(b);
+  var ch = el('button', 'padding:3px 10px;border-radius:99px;border:1px solid rgba(201,163,94,.35);background:transparent;color:#cfc4b8;font:12px Georgia,serif;', p[0]);
+  ch.onclick = function () { scegli(i); };
+  elenco.appendChild(ch); CHIP.push(ch);
+ });
+ function scegli(i) {
+  scelto = i; var p = LUOGHI[i], c = col(p);
+  PIN.forEach(function (b, k) { var on = k === i; b.style.setProperty('transform', on ? 'scale(1.35)' : 'scale(1)', 'important'); b.style.setProperty('box-shadow', on ? '0 0 14px ' + col(LUOGHI[k]) + ',0 0 0 4px rgba(13,10,12,.8)' : '0 0 8px rgba(0,0,0,.8)', 'important'); b.style.setProperty('z-index', on ? '3' : '2', 'important'); });
+  CHIP.forEach(function (b, k) { b.style.setProperty('border-color', k === i ? c : 'rgba(201,163,94,.35)', 'important'); b.style.setProperty('color', k === i ? '#F2E6D6' : '#cfc4b8', 'important'); });
+  scheda.textContent = ''; scheda.style.setProperty('display', 'block', 'important'); scheda.style.setProperty('border-color', c, 'important');
+  scheda.appendChild(el('div', 'font:500 10px Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#a08a96;', p[2] + ' \u00b7 ' + ({ locale: 'Locale', luogo: 'Luogo della citt\u00e0', cimitero: 'Cimitero', fazione: 'Sede di fazione' })[p[1]]));
+  scheda.appendChild(el('div', 'font:600 26px/1.15 \x27Cormorant Garamond\x27,Georgia,serif;color:' + (p[1] === 'fazione' ? c : '#D4AF6A') + ';margin:4px 0;', p[0]));
+  scheda.appendChild(el('div', 'font:16px/1.5 Georgia,serif;color:#E8DCCB;', p[4]));
+  if (p[1] === 'fazione') { scheda.appendChild(el('div', 'font:italic 13px Georgia,serif;color:#a08a96;margin:6px 0 0;', 'Territorio di fazione: gli altri entrano solo su invito, in role')); }
+  var a = el('a', 'display:inline-block;margin:10px 0 0;font:600 11px Cinzel,Georgia,serif;letter-spacing:.15em;color:#B6FF3B;text-decoration:none;', 'VAI AL TOPIC \u2192'); a.href = p[3];
+  scheda.appendChild(a);
+ }
+ function filtra(f) {
+  filtro = f;
+  Array.prototype.forEach.call(filtri.children, function (b) { var on = b.getAttribute('data-f') === f; b.style.setProperty('background', on ? '#E5197E' : 'transparent', 'important'); b.style.setProperty('color', on ? '#0A0809' : '#ffd6ea', 'important'); b.style.setProperty('box-shadow', on ? '0 0 10px rgba(229,25,126,.7)' : 'none', 'important'); });
+  LUOGHI.forEach(function (p, i) { var v = f === 'tutti' || p[1] === f; PIN[i].style.setProperty('display', v ? 'inline-flex' : 'none', 'important'); CHIP[i].style.setProperty('display', v ? 'inline-flex' : 'none', 'important'); });
+  if (scelto !== -1) { if (f !== 'tutti') { if (LUOGHI[scelto][1] !== f) { scelto = -1; scheda.style.setProperty('display', 'none', 'important'); } } }
+ }
+ [['tutti', 'Tutti']].concat(Object.keys(TIPI).map(function (k) { return [k, TIPI[k][0]]; })).forEach(function (f) {
+  var b = el('button', 'padding:5px 16px;border-radius:99px;border:1px solid #E5197E;background:transparent;color:#ffd6ea;font:600 11px Cinzel,Georgia,serif;letter-spacing:.15em;text-transform:uppercase;', f[1]);
+  b.setAttribute('data-f', f[0]); b.onclick = function () { filtra(f[0]); }; filtri.appendChild(b);
+ });
+ Object.keys(TIPI).forEach(function (k) { var s = el('span', 'display:inline-flex;align-items:center;gap:6px;'); s.appendChild(el('span', 'color:' + TIPI[k][2] + ';', TIPI[k][1])); s.appendChild(document.createTextNode(TIPI[k][0])); leg.appendChild(s); });
+ function misura() { var w = tela.offsetWidth || 900, z = w === Math.min(w, 520) ? 18 : 30; PIN.forEach(function (p) { p.style.setProperty('width', z + 'px', 'important'); p.style.setProperty('height', z + 'px', 'important'); p.style.setProperty('margin', (-z / 2) + 'px 0 0 ' + (-z / 2) + 'px', 'important'); p.style.setProperty('font-size', (z === 18 ? 10 : 15) + 'px', 'important'); p.style.setProperty('border-width', (z === 18 ? 1 : 2) + 'px', 'important'); }); }
+ filtra('tutti'); misura(); window.addEventListener('resize', misura);
+})();
