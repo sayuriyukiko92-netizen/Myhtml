@@ -926,10 +926,10 @@
 (function () {
  var box = document.querySelector('.nf-vetrina');
  if (!box) { return; }
- /* ===== da modificare: dove stanno le schede, parole dei topic da saltare, quanti volti al giorno, secondi tra un cambio e l'altro ===== */
+ /* ===== da modificare: dove stanno le schede, parole dei topic da saltare, quanti volti (0 = tutti), secondi tra un cambio e l'altro ===== */
  var SEZIONI = ['65121286'];
  var SALTA = ['regolamento', 'modello', 'leggere', 'prestavolt', 'elenco', 'importante', 'annuncio', 'info', 'dark mode', 'forumfree', 'app ', 'guida', 'tutorial'];
- var QUANTI = 8, SECONDI = 7;
+ var QUANTI = 0, SECONDI = 7;
  /* ===== fine della parte da modificare ===== */
  function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
  function el(t, css, testo) { var e = document.createElement(t); if (css) { e.style.cssText = imp(css); } if (testo) { e.textContent = testo; } return e; }
@@ -995,7 +995,7 @@
   setInterval(function () { if (fermo) { return; } if (document.hidden) { return; } pos = (pos + passo()) % L.length; if (pos % passo() !== 0) { pos = 0; } cambia(); }, SECONDI * 1000);
  }
 
- var chiave = 'nf-vetrina-' + giorno(), salvati = null;
+ var chiave = 'nf-vetrina2-' + giorno(), salvati = null;
  try { salvati = JSON.parse(sessionStorage.getItem(chiave) || 'null'); } catch (e) { salvati = null; }
  if (salvati) { avvia(salvati); return; }
  Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })).then(function (docs) {
@@ -1014,7 +1014,7 @@
   });
   var r = seme(giorno());
   for (var i = C.length - 1; i !== 0 && i !== -1; i--) { var j = Math.floor(r() * (i + 1)), x = C[i]; C[i] = C[j]; C[j] = x; }
-  var prova = C.slice(0, QUANTI + 4);
+  var prova = QUANTI === 0 ? C : C.slice(0, QUANTI + 4);
   return Promise.all(prova.map(function (p) { return leggi('/?t=' + p.id).then(function (d) {
    var sc = d ? d.querySelector('.nfsc') : null; if (!sc) { return null; }
    var img = sc.querySelector('.nfsc-polaroid img'); if (!img) { return null; }
@@ -1025,7 +1025,7 @@
    for (var q = 0; q !== bx.length; q++) { if (tx(bx[q].querySelector('h4')).indexOf('Fazione') === 0) { var ps = bx[q].querySelectorAll('p'); if (ps.length === 1) { var sp = ps[0].querySelector('span'); faz = tx(sp); col = sp ? (sp.getAttribute('style') || '').replace(/.*color:\s*([#a-z0-9]+).*/i, '$1') : ''; } } }
    return { id: p.id, nome: vuoto(nome) ? p.nome : nome, gif: img.getAttribute('src'), lavoro: vuoto(lav) ? '' : lav, fazione: vuoto(faz) ? '' : faz, col: /^#[0-9a-f]{3,8}$/i.test(col) ? col : '' };
   }); })).then(function (R) {
-   var L = R.filter(function (x) { return x; }).slice(0, QUANTI);
+   var L = R.filter(function (x) { return x; }); if (QUANTI !== 0) { L = L.slice(0, QUANTI); }
    try { sessionStorage.setItem(chiave, JSON.stringify(L)); } catch (e) {}
    avvia(L);
   });
