@@ -1589,3 +1589,295 @@
  function monta() { document.body.appendChild(A); }
  if (document.body) { monta(); } else { document.addEventListener('DOMContentLoaded', monta); }
 })();
+
+/* ===== Richieste: modulo guidato e da evadere ===== */
+(function () {
+ /* ===== da modificare: account dello staff, topic delle richieste e moduli ===== */
+ var STAFF = ['The Nightfall Crew;', 'crossroads;', 'Child of Cain'];
+ var SCHEDE = '65121286';
+ var TOPIC = {
+  '81319557': { nome: 'Richieste al Crocevia', chiave: 'richiesta', breve: 'in breve', pg: 'personaggio', grassetto: true, modulo: [
+   ['Richiesta', 'scelta', 'acquisto o entrata|PE|giuramento|patto|lavoro|casa|altro'],
+   ['Personaggio', 'pg', 'nome e cognome'],
+   ['In breve', 'testo', 'che cosa chiedi, in una riga'],
+   ['Dettagli', 'area', 'le righe della voce scelta'],
+   ['Cambia in scheda', 'testo', 'che cosa aggiungere o togliere, oppure niente', 'niente']
+  ] },
+  '81318681': { nome: 'Intervento master', chiave: 'cosa serve', breve: 'cosa chiedete al master', pg: 'personaggi presenti', grassetto: true, modulo: [
+   ['Role', 'testo', 'link alla role'],
+   ['Personaggi presenti', 'pg', 'nomi, con il link alla scheda'],
+   ['Cosa serve', 'scelta', 'PNG importante|creatura|patto|rituale|conseguenza|conflitto bloccato'],
+   ['Cosa \u00e8 successo finora', 'area', 'due o tre righe, non tutta la role'],
+   ['Cosa chiedete al master', 'area', 'chi deve interpretare, o cosa deve decidere'],
+   ['Richieste di questo mese', 'scelta', '1|2'],
+   ['Tutti d\u2019accordo', 'si', '']
+  ] },
+  '81258742': { nome: 'Role concluse', chiave: 'titolo della role', breve: 'titolo della role', pg: 'personaggio', grassetto: false, modulo: [
+   ['Personaggio', 'pg', 'nome e cognome'],
+   ['Titolo della role', 'testo', 'titolo'],
+   ['Link', 'testo', 'link al primo post'],
+   ['Con', 'testo', 'nomi degli altri personaggi'],
+   ['Tipo', 'scelta', 'libera|lunga|lavoro|lavoro in proprio|quest|evento'],
+   ['Bonus', 'scelta', 'nessuno|Bacheca|Mardi Gras|Sede'],
+   ['Post a testa', 'numero', 'numero'],
+   ['Chiusa il', 'data', ''],
+   ['Ricompensa', 'testo', 'es. 2 PE, oppure 2 PE \u00b7 10 DB per una role di lavoro']
+  ] },
+  '81314848': { nome: 'Proposte dell\u2019utenza', chiave: 'che cosa propongo', breve: 'che cosa propongo', pg: '', grassetto: false, modulo: [
+   ['Che cosa propongo', 'testo', 'l\u2019idea in una frase'],
+   ['Di che tipo \u00e8', 'scelta', 'nuovo luogo|regola|evento o quest|grafica|altro'],
+   ['Perch\u00e9', 'area', 'che cosa aggiunge al gioco o che problema risolve'],
+   ['Come la vedo', 'area', 'i dettagli, se li hai gi\u00e0 in mente']
+  ] },
+  '81321869': { nome: 'Segnalazioni Cold Cases', chiave: 'fascicolo', breve: 'luogo', pg: 'pg e tiro', grassetto: 'bb', modulo: [
+   ['Fascicolo', 'scelta', 'The Unburied|Room 13|The Missing Fragment'],
+   ['Luogo', 'testo', 'per esempio la tomba Sarrazin, il bancone del bar, la sala di lettura'],
+   ['Role', 'testo', 'link della role'],
+   ['PG e tiro', 'area', 'Nome \u00b7 risultato \u00b7 link del tiro, un PG per riga'],
+   ['Vantaggio', 'testo', 's\u00ec / no, perch\u00e9']
+  ] },
+  '81318284': { nome: 'Registro patti', chiave: 'personaggio', breve: 'titolo della role', pg: 'personaggio', grassetto: false, modulo: [] }
+ };
+ /* ===== fine della parte da modificare ===== */
+ var box = document.querySelector('.nf-evadere');
+ var mt = /[?&]t=(\d+)/.exec(location.search), qui = mt ? mt[1] : '';
+ if (!box) { if (!TOPIC[qui]) { return; } }
+ var AND = String.fromCharCode(38);
+ function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
+ function el(t, css, testo) { var b = t === 'button', e = document.createElement(b ? 'div' : t); if (b) { e.setAttribute('role', 'button'); e.tabIndex = 0; e.addEventListener('keydown', function (k) { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); e.click(); } }); } if (css) { e.style.cssText = imp((b ? 'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;user-select:none;cursor:pointer;' : '') + css); } if (testo) { e.textContent = testo; } return e; }
+ function tx(e) { return e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+ function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, ' ').replace(/\s+/g, ' ').trim(); }
+ function pulito(s) { return ' ' + norm(s).replace(/[^a-z0-9]+/g, ' ').trim() + ' '; }
+ var STAFFN = STAFF.map(norm);
+ function staff(n) { return STAFFN.indexOf(norm(n)) !== -1; }
+ function leggi(u) {
+  return fetch(u, { credentials: 'same-origin' }).then(function (r) {
+   var c = (r.headers.get('content-type') || '').toLowerCase(), cs = c.indexOf('charset=') !== -1 ? c.split('charset=')[1].split(';')[0] : 'utf-8';
+   return r.arrayBuffer().then(function (b) { var t; try { t = new TextDecoder(cs).decode(b); } catch (e) { t = new TextDecoder('utf-8').decode(b); } return new DOMParser().parseFromString(t, 'text/html'); });
+  }).catch(function () { return null; });
+ }
+ function quando(s) {
+  var t = String(s).toLowerCase(), d = null, m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s), o = /(\d{1,2}):(\d{2})/.exec(s);
+  if (m) { var a = parseInt(m[3], 10); if (a < 100) { a = a + 2000; } d = new Date(a, parseInt(m[2], 10) - 1, parseInt(m[1], 10)); }
+  else if (t.indexOf('oggi') !== -1 || t.indexOf('today') !== -1) { d = new Date(); d.setHours(0, 0, 0, 0); }
+  else if (t.indexOf('ieri') !== -1 || t.indexOf('yesterday') !== -1) { d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); }
+  if (!d) { return 0; } if (o) { d.setHours(parseInt(o[1], 10), parseInt(o[2], 10)); } return d.getTime();
+ }
+ function giorni(ms) { var a = new Date(); a.setHours(0, 0, 0, 0); var b = new Date(ms); b.setHours(0, 0, 0, 0); return Math.round((a - b) / 864e5); }
+ function fa(ms) { if (!ms) { return ''; } var g = giorni(ms); return g <= 0 ? 'oggi' : (g === 1 ? 'ieri' : g + ' giorni fa'); }
+
+ /* ----- i post di un topic ----- */
+ function post(d) {
+  var c = d.querySelectorAll('li.post, div.post, [id^="ee"]'), L = [];
+  for (var i = 0; i !== c.length; i++) {
+   var p = c[i];
+   if (p.id && p.id.indexOf('ee') === 0 && !/^ee\d+$/.test(p.id)) { continue; }
+   if (!p.querySelector('a[href*="MID="]')) { continue; }
+   var dentro = false; for (var k = 0; k !== L.length; k++) { if (L[k].contains(p)) { dentro = true; break; } }
+   if (dentro) { continue; }
+   for (var j = L.length - 1; j >= 0; j--) { if (p.contains(L[j])) { L.splice(j, 1); } }
+   L.push(p);
+  }
+  return L;
+ }
+ function corpo(p) { return p.querySelector('.color') || p.querySelector('.post-text, .postbody, .post_body') || p; }
+ function campo(testo, etich, nomi) {
+  var n = norm(testo), e = norm(etich) + ' :', i = n.indexOf(e);
+  if (i === -1) { e = norm(etich) + ':'; i = n.indexOf(e); }
+  if (i === -1) { return ''; }
+  var da = i + e.length, a = n.length;
+  nomi.forEach(function (x) { [norm(x) + ':', norm(x) + ' :'].forEach(function (y) { var j = n.indexOf(y, da); if (j !== -1 && j < a) { a = j; } }); });
+  var v = n.slice(da, Math.min(a, da + 140)).trim();
+  var o = testo.replace(/\s+/g, ' '), io = norm(o).indexOf(v);
+  return io !== -1 ? o.substr(io, v.length).trim() : v;
+ }
+ function leggiTopic(id, primo) {
+  return (primo ? Promise.resolve(primo) : leggi('/?t=' + id)).then(function (d0) {
+   if (!d0) { return []; }
+   var v = [0], a = d0.querySelectorAll('a[href*="st="]');
+   for (var i = 0; i !== a.length; i++) { var h = a[i].getAttribute('href') || ''; if (h.indexOf('t=' + id) === -1) { continue; } var x = /st=(\d+)/.exec(h); if (x) { var n = parseInt(x[1], 10); if (v.indexOf(n) === -1) { v.push(n); } } }
+   var ms = /st=(\d+)/.exec(location.search), ora = (primo && ms) ? parseInt(ms[1], 10) : 0;
+   if (v.indexOf(ora) === -1) { v.push(ora); }
+   v.sort(function (x, y) { return x - y; });
+   return Promise.all(v.map(function (n) { return n === ora ? Promise.resolve(d0) : leggi('/?t=' + id + AND + 'st=' + n); })).then(function (docs) {
+    var P = [];
+    docs.forEach(function (d, k) { if (!d) { return; } post(d).forEach(function (p) { P.push({ el: d === document ? p : null, p: p, st: v[k] }); }); });
+    return P;
+   });
+  });
+ }
+ function stato(id, P) {
+  var T = TOPIC[id], nomi = T.modulo.map(function (m) { return m[0]; }).concat(['Personaggio', 'Titolo della role', 'Link', 'Con', 'Tipo', 'Bonus', 'Post a testa', 'Chiusa il', 'Ricompensa', 'Personaggi presenti']);
+  var R = [], X = P.map(function (q) {
+   var nick = tx(q.p.querySelector('a[href*="MID="]')), c = corpo(q.p), t = tx(c);
+   var qid = /^ee(\d+)$/.exec(q.p.id || '');
+   return { q: q, nick: nick, staff: staff(nick), testo: t, n: pulito(t), ms: quando(tx(q.p.querySelector('.when, time, .post-date, .title2, .lt')) || tx(q.p).replace(t, '')), entry: qid ? qid[1] : '' };
+  });
+  X.forEach(function (x, i) {
+   if (x.staff) { return; }
+   if (T.chiave) { if (norm(x.testo).indexOf(norm(T.chiave) + ':') === -1 && norm(x.testo).indexOf(norm(T.chiave) + ' :') === -1) { return; } }
+   else if (x.testo.length < 40) { return; }
+   if (i === 0) { return; }
+   var pg = T.pg ? campo(x.testo, T.pg, nomi) : '', breve = T.breve ? campo(x.testo, T.breve, nomi) : x.testo.slice(0, 110);
+   var cerca = [pulito(x.nick).trim()];
+   var p1 = norm(pg).replace(/https?:\S+/g, '').replace(/[^a-z ]/g, ' ').trim().split(' ')[0];
+   if (p1 && p1.length > 2) { cerca.push(p1); }
+   var ok = false;
+   for (var j = i + 1; j !== X.length; j++) {
+    var y = X[j]; if (!y.staff) { continue; }
+    if (y.n.indexOf(' tutto evaso ') !== -1 || y.n.indexOf(' tutte evase ') !== -1 || y.n.indexOf(' evase tutte ') !== -1) { ok = true; break; }
+    for (var k = 0; k !== cerca.length; k++) { if (cerca[k] && y.n.indexOf(' ' + cerca[k] + ' ') !== -1) { ok = true; break; } }
+    if (ok) { break; }
+   }
+   R.push({ id: id, nick: x.nick, pg: pg, breve: breve, ms: x.ms, ok: ok, el: x.q.el, st: x.q.st, entry: x.entry });
+  });
+  return R;
+ }
+ function pill(ok) {
+  var c = ok ? '#B6FF3B' : '#E5197E';
+  return el('span', 'display:inline-block;font:700 9px Cinzel,Georgia,serif;letter-spacing:.15em;padding:4px 10px;border-radius:99px;border:1px solid ' + c + ';color:' + c + ';white-space:nowrap;box-shadow:0 0 8px ' + c + ';text-shadow:0 0 6px ' + c + ';background:#0d0a0c;', ok ? 'EVASA' : 'IN ATTESA DELLO STAFF');
+ }
+ function riquadro(tit) {
+  var b = el('div', 'display:block;width:100%;max-width:900px;margin:14px auto;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
+  var h = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
+  h.setAttribute('role', 'button'); h.tabIndex = 0;
+  var t = el('span', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;', tit); h.appendChild(t);
+  var f = el('span', 'font-size:13px;color:#a08a96;', 'apri'); h.appendChild(f);
+  var c = el('div', 'display:none;padding:4px 16px 14px;border-top:1px solid #3a1f2c;');
+  function apri() { var ch = c.style.display === 'none'; c.style.setProperty('display', ch ? 'block' : 'none', 'important'); f.textContent = ch ? 'chiudi' : 'apri'; }
+  h.onclick = apri; h.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } };
+  b.appendChild(h); b.appendChild(c);
+  return { box: b, titolo: t, corpo: c, apri: apri };
+ }
+
+ /* ----- da evadere, nel topic dello staff ----- */
+ if (box) {
+  var R0 = riquadro('DA EVADERE \u00b7 CERCO\u2026');
+  box.textContent = ''; box.appendChild(R0.box); R0.apri();
+  R0.corpo.appendChild(el('div', 'font:italic 14px Georgia,serif;color:#a08a96;padding:10px 0;', 'Leggo i topic delle richieste\u2026'));
+  var ids = ['81319557', '81318681', '81258742', '81318284', '81321869', '81314848'].filter(function (x) { return TOPIC[x]; });
+  Promise.all(ids.map(function (id) { return leggiTopic(id, null).then(function (P) { return stato(id, P); }); })).then(function (G) {
+   var tot = 0; R0.corpo.textContent = '';
+   G.forEach(function (L, k) {
+    var id = ids[k], aperte = L.filter(function (x) { return !x.ok; });
+    tot += aperte.length;
+    var h = el('a', 'display:flex;justify-content:space-between;align-items:center;padding:12px 0 6px;font:600 10px Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:' + (aperte.length ? '#E5197E' : '#a08a96') + ';text-decoration:none;border-bottom:1px solid #3a1f2c;');
+    h.href = '/?t=' + id;
+    h.appendChild(el('span', '', TOPIC[id].nome)); h.appendChild(el('span', '', aperte.length === 0 ? 'tutto evaso' : aperte.length + ' da evadere'));
+    R0.corpo.appendChild(h);
+    aperte.sort(function (a, b) { return (a.ms || 0) - (b.ms || 0); }).forEach(function (x) {
+     var r = el('a', 'display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #3a1f2c;color:#E8DCCB;text-decoration:none;');
+     r.href = '/?t=' + id + (x.st ? AND + 'st=' + x.st : '') + (x.entry ? '#entry' + x.entry : '');
+     var c = el('span', 'flex:1;min-width:0;display:block;');
+     c.appendChild(el('span', 'display:block;font:15px Georgia,serif;color:#F2E6D6;', x.breve || '(senza riassunto)'));
+     c.appendChild(el('span', 'display:block;font:italic 13px Georgia,serif;color:#a08a96;', (x.pg ? x.pg.replace(/,?\s*https?:\S+/g, '') + ' \u00b7 ' : '') + x.nick));
+     r.appendChild(c);
+     var g = x.ms ? giorni(x.ms) : 0;
+     r.appendChild(el('span', 'flex:none;font:12px Georgia,serif;white-space:nowrap;color:' + (g > 3 ? '#ff6b8a' : '#a08a96') + ';', fa(x.ms)));
+     R0.corpo.appendChild(r);
+    });
+   });
+   R0.titolo.textContent = 'DA EVADERE \u00b7 ' + (tot === 0 ? 'TUTTO FATTO' : tot);
+   R0.corpo.appendChild(el('div', 'font:italic 12px Georgia,serif;color:#a08a96;margin-top:10px;line-height:1.5;', 'Una richiesta \u00e8 evasa quando un account dello staff risponde dopo di lei nominando il personaggio o il player, oppure scrive \u00abtutto evaso\u00bb. In rosso quelle che aspettano da pi\u00f9 di 3 giorni'));
+  });
+  return;
+ }
+
+ /* ----- dentro i topic delle richieste ----- */
+ var T = TOPIC[qui];
+ function via() {
+  leggiTopic(qui, document).then(function (P) {
+   stato(qui, P).forEach(function (x) {
+    if (!x.el) { return; }
+    var c = corpo(x.el); if (c.querySelector('.nf-stato-ric')) { return; }
+    var w = el('div', 'margin:0 0 8px;'); w.className = 'nf-stato-ric'; w.appendChild(pill(x.ok));
+    c.insertBefore(w, c.firstChild);
+   });
+  });
+  if (T.modulo.length === 0) { return; }
+  var area = document.querySelector('textarea[name="Post"]') || document.querySelector('form textarea');
+  if (!area) { return; }
+  var R = riquadro('COMPILA IL MODULO \u00b7 ' + T.nome.toUpperCase());
+  var dove = area.form || area.parentNode;
+  dove.parentNode.insertBefore(R.box, dove);
+  var lista = el('datalist'); lista.id = 'nf-pg-lista'; R.corpo.appendChild(lista);
+  var schede = {};
+  leggi('/?f=' + SCHEDE).then(function (d) {
+   if (!d) { return; }
+   var SALTA = ['regolamento', 'modello', 'leggere', 'prestavolt', 'elenco', 'importante', 'annuncio', 'info', 'dark mode', 'forumfree', 'app ', 'guida', 'tutorial'];
+   var a = d.querySelectorAll('a[href*="t="]');
+   for (var i = 0; i !== a.length; i++) {
+    var h = a[i].getAttribute('href') || '', m = /[?&]t=(\d+)/.exec(h), t = tx(a[i]);
+    if (!m || h.indexOf('st=') !== -1 || h.indexOf('view=') !== -1 || t.length < 3 || schede[norm(t)]) { continue; }
+    var s = false; SALTA.forEach(function (z) { if (norm(t).indexOf(z) !== -1) { s = true; } }); if (s) { continue; }
+    schede[norm(t)] = { nome: t, link: location.origin + '/?t=' + m[1] };
+    var o = el('option'); o.value = t; lista.appendChild(o);
+   }
+  });
+  var C = [], lab = 'display:block;font:600 10px Cinzel,Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#C9A35E;margin:12px 0 5px;';
+  var inp = 'display:block;width:100%;box-sizing:border-box;padding:8px 10px;background:#0d0709;border:1px solid #3a1f2c;border-radius:0;color:#F2E6D6;font:15px Georgia,serif;';
+  T.modulo.forEach(function (m) {
+   var w = el('div', ''); w.appendChild(el('label', lab, m[0]));
+   var f;
+   if (m[1] === 'scelta') {
+    f = el('div', 'display:flex;flex-wrap:wrap;gap:6px;'); f.valore = '';
+    m[2].split('|').forEach(function (v) {
+     var b = el('button', 'padding:5px 12px;border-radius:99px;border:1px solid #6c2945;color:#E8DCCB;font:600 10px Cinzel,Georgia,serif;letter-spacing:.1em;text-transform:uppercase;background:transparent;', v);
+     b.onclick = function () { f.valore = v; var bb = f.children; for (var i = 0; i !== bb.length; i++) { var on = bb[i] === b; bb[i].style.setProperty('background', on ? '#E5197E' : 'transparent', 'important'); bb[i].style.setProperty('border-color', on ? '#E5197E' : '#6c2945', 'important'); bb[i].style.setProperty('color', on ? '#0A0809' : '#E8DCCB', 'important'); } };
+     f.appendChild(b);
+    });
+   } else if (m[1] === 'si') {
+    f = el('label', 'display:flex;align-items:center;gap:8px;font:15px Georgia,serif;color:#E8DCCB;cursor:pointer;');
+    var cb = el('input'); cb.type = 'checkbox'; f.appendChild(cb); f.appendChild(document.createTextNode('s\u00ec, ne abbiamo parlato tutti')); f.box = cb;
+   } else if (m[1] === 'area') {
+    f = el('textarea', inp + 'min-height:70px;resize:vertical;'); f.placeholder = m[2];
+   } else {
+    f = el('input', inp); f.type = m[1] === 'numero' ? 'number' : 'text'; f.placeholder = m[2];
+    if (m[3]) { f.value = m[3]; }
+    if (m[1] === 'data') { f.value = new Date().toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    if (m[1] === 'pg') { f.setAttribute('list', 'nf-pg-lista'); f.placeholder = m[2] + ' ( scrivi e scegli dall\u2019elenco)'; }
+   }
+   w.appendChild(f); R.corpo.appendChild(w); C.push({ m: m, f: f, w: w });
+  });
+  function valore(c) {
+   if (c.m[1] === 'scelta') { return c.f.valore; }
+   if (c.m[1] === 'si') { return c.f.box.checked ? 's\u00ec' : ''; }
+   var v = c.f.value.trim();
+   if (c.m[1] === 'pg' && v) {
+    v = v.split(',').map(function (n) { n = n.trim(); var s = schede[norm(n)]; return s ? s.nome + ', ' + s.link : n; }).join(' \u00b7 ');
+   }
+   return v;
+  }
+  var avviso = el('div', 'font:italic 13px Georgia,serif;color:#ff6b8a;margin-top:10px;min-height:1px;');
+  var bott = el('div', 'display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;');
+  var metti = el('button', 'padding:7px 16px;border-radius:99px;border:1px solid #E5197E;color:#ffd6ea;font:700 10px Cinzel,Georgia,serif;letter-spacing:.15em;background:#0d0a0c;box-shadow:0 0 10px rgba(229,25,126,.6);text-shadow:0 0 6px #E5197E;', 'METTI NELLA RISPOSTA');
+  var copia = el('button', 'padding:7px 16px;border-radius:99px;border:1px solid #B6FF3B;color:#B6FF3B;font:700 10px Cinzel,Georgia,serif;letter-spacing:.15em;background:#0d0a0c;box-shadow:0 0 8px rgba(182,255,59,.45);', 'COPIA');
+  bott.appendChild(metti); bott.appendChild(copia); R.corpo.appendChild(bott); R.corpo.appendChild(avviso);
+  function testo() {
+   var manca = [];
+   var righe = C.map(function (c) {
+    var v = valore(c);
+    if (!v && c.m[0] !== 'Cambia in scheda') { manca.push(c.m[0]); }
+    if (!v && c.m[0] === 'Cambia in scheda') { v = 'niente'; }
+    if (T.grassetto === 'bb') { return '[b]' + c.m[0] + ':[/b] ' + v; }
+    return T.grassetto ? '<b>' + c.m[0] + ':</b> ' + v : c.m[0] + ': ' + v;
+   });
+   if (manca.length) { avviso.textContent = 'Manca: ' + manca.join(', '); return ''; }
+   avviso.textContent = '';
+   return righe.join('\n');
+  }
+  metti.onclick = function () {
+   var t = testo(); if (!t) { return; }
+   area.value = area.value.trim() ? area.value.replace(/\s+$/, '') + '\n\n' + t : t;
+   area.dispatchEvent(new Event('input', { bubbles: true }));
+   area.focus(); area.scrollIntoView({ block: 'center' });
+   metti.textContent = 'MESSO \u2713'; setTimeout(function () { metti.textContent = 'METTI NELLA RISPOSTA'; }, 1800);
+  };
+  copia.onclick = function () {
+   var t = testo(); if (!t) { return; }
+   var ok = function () { copia.textContent = 'COPIATO \u2713'; setTimeout(function () { copia.textContent = 'COPIA'; }, 1800); };
+   try { navigator.clipboard.writeText(t).then(ok, function () { area.value = t; ok(); }); } catch (e) { ok(); }
+  };
+ }
+ if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', via); } else { via(); }
+})();
