@@ -1452,6 +1452,7 @@
  var SEZIONI = ['65121286'];
  var SALTA = ['regolamento', 'modello', 'leggere', 'prestavolt', 'elenco', 'importante', 'annuncio', 'info', 'dark mode', 'forumfree', 'app ', 'guida', 'tutorial'];
  var STIPENDI = { studente: 50, 1: 80, 2: 100, 3: 140, 4: 180 };
+ var LAVORI = '81319565'; /* il topic Chi lavora dove: lo stipendio si legge da qui */
  /* ===== fine della parte da modificare ===== */
  function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
  function el(t, css, testo) { var e = document.createElement(t); if (css) { e.style.cssText = imp(css); } if (testo !== undefined) { e.textContent = testo; } return e; }
@@ -1478,7 +1479,31 @@
  var piede = el('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;');
  box.appendChild(piede);
 
- Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })).then(function (docs) {
+ var PAGA = { id: {}, nome: {}, cognome: {}, tutti: [] };
+ function chiave(n) { var p = norm(n).replace(/[\u00ab\u00bb"]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).filter(function (w) { return w.length > 1; }); return p.length ? [p[0], p[p.length - 1]] : ['', '']; }
+ function breve(t) { t = norm(t); var m = /fascia\s*(\d)/.exec(t); if (m) { return 'f' + m[1]; } if (t.indexOf('student') !== -1) { return 'stud.'; } if (t.indexOf('tirocin') !== -1) { return 'tiroc.'; } return ''; }
+ function aggiungi(dove, k, v) { if (!k) { return; } if (!dove[k]) { dove[k] = []; } if (dove[k].indexOf(v) === -1) { dove[k].push(v); } }
+ function trova(id, nome) {
+  if (PAGA.id[id]) { return PAGA.id[id]; }
+  var k = chiave(nome), a = PAGA.nome[k[0] + '|' + k[1]];
+  if (a) { return a; }
+  var f = PAGA.tutti.filter(function (x) { return x.k[1] === k[1] && (k[0].indexOf(x.k[0]) === 0 || x.k[0].indexOf(k[0]) === 0); });
+  return f.length === 1 ? f[0] : null;
+ }
+ leggi('/?t=' + LAVORI).then(function (d) {
+  if (!d) { return; }
+  d.querySelectorAll('.nfl-item').forEach(function (it) {
+   var b = it.querySelector('b'); if (!b) { return; }
+   var fz = b.querySelector('.nf-fz'), nome = tx(b).slice(0, tx(b).length - tx(fz).length).trim();
+   var i = tx(it.querySelector('i')), m = /(?:^|[^+\u00b1\d])(\d+)\s*D\b/.exec(i), soldi = m ? parseInt(m[1], 10) : 0;
+   var a = b.querySelector('a[href*="t="]'), id = a ? (/[?&]t=(\d+)/.exec(a.getAttribute('href') || '') || [])[1] : '';
+   var k = chiave(nome), gia = PAGA.nome[k[0] + '|' + k[1]];
+   var x = gia || { k: k, soldi: 0, et: '', lavori: [] };
+   x.soldi += soldi; if (!x.et) { x.et = breve(i); } x.lavori.push(tx(it.querySelector('span:not(.nf-fz)')));
+   if (!gia) { PAGA.nome[k[0] + '|' + k[1]] = x; aggiungi(PAGA.cognome, k[1], x); PAGA.tutti.push(x); }
+   if (id) { PAGA.id[id] = x; }
+  });
+ }).then(function () { return Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })); }).then(function (docs) {
   var visti = {}, C = [];
   docs.forEach(function (d) {
    if (!d) { return; }
@@ -1494,11 +1519,12 @@
    var nome = tx(sc.querySelector('.nfsc-name')); if (!nome || nome.charAt(0) === '[') { nome = p.nome; }
    var den = voce(sc, 'Denaro'), casa = voce(sc, 'Abitazione');
    var prof = (foglio(sc, 'Professione') + ' ' + voce(sc, 'Stipendio') + ' ' + voce(sc, 'Professione')).toLowerCase();
-   var f = /fascia\s*(\d)/.exec(prof), stip = f ? (STIPENDI[f[1]] || 0) : (prof.indexOf('student') !== -1 ? STIPENDI.studente : 0);
+   var f = /fascia\s*(\d)/.exec(prof), stip = f ? (STIPENDI[f[1]] || 0) : (prof.indexOf('student') !== -1 ? STIPENDI.studente : 0), et = f ? 'f' + f[1] : (stip ? 'stud.' : ''), lista = false;
+   var pg = trova(p.id, nome); if (pg) { stip = pg.soldi; et = pg.et; lista = true; }
    var aff = /affitto\s+(\d+(?:[.,]\d+)?)\s*d/i.exec(casa), man = /manutenzione\s+(\d+(?:[.,]\d+)?)\s*d/i.exec(casa);
    var costo = aff ? parseFloat(aff[1]) : (man ? parseFloat(man[1]) : 0), sede = /in sede/i.test(casa);
    var saldo = numero(den);
-   return { id: p.id, nome: nome, saldo: saldo, stip: stip, costo: costo, tipo: aff ? 'affitto' : (man ? 'manutenzione' : (sede ? 'sede' : '')), pe: pe(sc), fascia: f ? f[1] : (stip ? 'S' : '') };
+   return { id: p.id, nome: nome, saldo: saldo, stip: stip, costo: costo, tipo: aff ? 'affitto' : (man ? 'manutenzione' : (sede ? 'sede' : '')), pe: pe(sc), et: et, lista: lista };
   }); }));
  }).then(function (R) {
   var L = (R || []).filter(function (x) { return x; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
@@ -1507,45 +1533,34 @@
   var sotto0 = 0, righe = [];
   L.forEach(function (x) {
    var dopo = x.saldo === null ? null : x.saldo + x.stip - x.costo; if (dopo !== null && dopo < 0) { sotto0++; }
-   var cell = function (v, col) { tab.appendChild(el('div', 'padding:7px 6px;border-bottom:1px solid #3a1f2c;color:' + (col || '#E8DCCB') + ';', v)); };
+   var cell = function (v, col) { tab.appendChild(el('div', 'padding:7px 6px;border-bottom:1px solid #3a1f2c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:' + (col || '#E8DCCB') + ';', v)); };
    var a = el('a', 'padding:7px 6px;border-bottom:1px solid #3a1f2c;color:#F2E6D6;text-decoration:none;', x.nome); a.href = '/?t=' + x.id; tab.appendChild(a);
    cell(x.saldo === null ? '?' : x.saldo + ' D');
-   cell(x.stip ? '+' + x.stip + (x.fascia ? ' \u00b7 ' + (x.fascia === 'S' ? 'stud.' : 'f' + x.fascia) : '') : '?', x.stip ? '#B6FF3B' : '#a08a96');
+   cell(x.stip ? '+' + x.stip + (x.et ? ' \u00b7 ' + x.et : '') : (x.lista ? 'a role' : '?'), x.stip ? '#B6FF3B' : '#a08a96');
    cell(x.tipo === 'sede' ? 'in sede' : (x.costo ? '\u2212' + x.costo + (x.tipo === 'manutenzione' ? ' man.' : '') : '?'), x.costo ? '#E5197E' : '#a08a96');
    cell(dopo === null ? '?' : dopo + ' D', dopo !== null && dopo < 0 ? '#ff6b8a' : '#F2E6D6');
-   cell(x.pe || '\u2014', '#a08a96');
+   var np = numero(x.pe); cell(np === null ? '\u2014' : String(np), '#a08a96');
    righe.push(x.nome + ': ' + (x.saldo === null ? '?' : x.saldo) + ' + ' + x.stip + ' \u2212 ' + x.costo + ' = ' + (dopo === null ? '?' : dopo) + ' D' + (x.pe ? ' \u00b7 PE disponibili ' + x.pe : ''));
   });
-  piede.appendChild(el('span', 'font:12px Georgia,serif;color:' + (sotto0 ? '#ff6b8a' : '#a08a96') + ';', sotto0 ? '\u26a0 ' + sotto0 + (sotto0 === 1 ? ' personaggio va' : ' personaggi vanno') + ' sotto zero' : 'Nessuno va sotto zero. Il punto di domanda vuol dire che la scheda non lo dice'));
+  piede.appendChild(el('span', 'font:12px Georgia,serif;color:' + (sotto0 ? '#ff6b8a' : '#a08a96') + ';', sotto0 ? '\u26a0 ' + sotto0 + (sotto0 === 1 ? ' personaggio va' : ' personaggi vanno') + ' sotto zero' : 'Nessuno va sotto zero. Il punto di domanda vuol dire che la scheda, o Chi lavora dove, non lo dice. \u00abA role\u00bb: in lista ma senza stipendio fisso'));
   var cp = el('a', 'cursor:pointer;font:600 10px Cinzel,Georgia,serif;letter-spacing:.15em;padding:7px 14px;border-radius:99px;border:1px solid #D4AF6A;color:#D4AF6A;text-decoration:none;', 'COPIA L\u2019ELENCO');
   cp.onclick = function (e) { e.preventDefault(); if (navigator.clipboard) { navigator.clipboard.writeText(righe.join('\n')).then(function () { cp.textContent = 'COPIATO'; setTimeout(function () { cp.textContent = 'COPIA L\u2019ELENCO'; }, 1600); }); } };
   piede.appendChild(cp);
  });
 })();
 
-/* ===== Luna e feste ===== */
+/* ===== Feste ===== */
 (function () {
  if (document.getElementById('nf-atmo')) { return; }
- /* ===== da modificare: le feste ['inizio MM-GG', 'fine MM-GG', 'tema'] - temi: oro, carnevale, candele. Il giorno del Mardi Gras cambia ogni anno ===== */
+ /* ===== da modificare: le feste ['inizio MM-GG', 'fine MM-GG', 'tema'] - temi: oro, carnevale. Il giorno del Mardi Gras cambia ogni anno ===== */
  var FESTE = [
   ['12-24', '12-26', 'oro'], ['12-31', '01-01', 'oro'],
-  ['01-06', 'MARDI', 'carnevale'],
-  ['10-31', '11-02', 'candele']
+  ['01-06', 'MARDI', 'carnevale']
  ];
  var MARDI = { 2027: '02-09', 2028: '02-29', 2029: '02-13', 2030: '03-05' };
  /* ===== fine della parte da modificare ===== */
  function giorno(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' }); }
- function fase(k, piena) {
-  var T = k / 1236.85, r = Math.PI / 180, s = Math.sin;
-  var J = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T;
-  var M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T) * r, P = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * r;
-  var F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * r, O = (124.7746 - 1.56375588 * k + 0.0020672 * T * T) * r, E = 1 - 0.002516 * T - 0.0000074 * T * T;
-  var c = piena ? [-0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209] : [-0.40720, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208];
-  return J + c[0] * s(P) + c[1] * E * s(M) + c[2] * s(2 * P) + c[3] * s(2 * F) + c[4] * E * s(P - M) + c[5] * E * s(P + M) + c[6] * E * E * s(2 * M) - 0.00111 * s(P - 2 * F) - 0.00057 * s(P + 2 * F) + 0.00056 * E * s(2 * P + M) - 0.00042 * s(3 * P) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F) - 0.00024 * E * s(2 * P - M) - 0.00017 * s(O);
- }
  var oggi = giorno(Date.now()), anno = +oggi.slice(0, 4), md = oggi.slice(5);
- var k0 = Math.floor((Date.now() / 864e5 + 2440587.5 - 2451550.09766) / 29.530588861) - 1, luna = '';
- for (var i = 0; i < 4; i++) { if (giorno((fase(k0 + i + 0.5, true) - 2440587.5) * 864e5) === oggi) { luna = 'piena'; } if (giorno((fase(k0 + i, false) - 2440587.5) * 864e5) === oggi) { luna = 'nuova'; } }
  var festa = '', mardi = MARDI[anno] || '';
  FESTE.forEach(function (f) {
   var a = f[0], b = f[1] === 'MARDI' ? mardi : f[1]; if (!b) { return; }
@@ -1554,33 +1569,19 @@
  });
  var oggiMardi = mardi && md === mardi;
  var prova = (location.hash.match(/#tema-([a-z]+)/) || [])[1];
- if (prova) { if (prova === 'lunapiena') { luna = 'piena'; festa = ''; } else if (prova === 'lunanuova') { luna = 'nuova'; festa = ''; } else if (prova === 'mardigras') { festa = 'carnevale'; oggiMardi = true; luna = ''; } else { festa = prova; luna = ''; } }
- if (!luna && !festa) { return; }
+ if (prova === 'mardigras') { festa = 'carnevale'; oggiMardi = true; } else if (prova === 'oro') { festa = 'oro'; }
+ if (!festa) { return; }
  var piano = matchMedia('(prefers-reduced-motion: reduce)').matches;
  var css = '#nf-atmo,#nf-atmo *{pointer-events:none!important}#nf-atmo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9980;overflow:hidden}'
   + '@keyframes nfCade{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}'
-  + '@keyframes nfLuccica{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}'
-  + '@keyframes nfFiamma{0%,100%{opacity:.8}45%{opacity:.55}70%{opacity:.95}}'
-  + '@keyframes nfRespira{0%,100%{box-shadow:0 0 18px 5px rgba(240,236,226,.45)}50%{box-shadow:0 0 28px 10px rgba(240,236,226,.7)}}';
+  + '@keyframes nfLuccica{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}';
  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
  var A = document.createElement('div'); A.id = 'nf-atmo'; A.setAttribute('aria-hidden', 'true');
  function d(cssText) { var e = document.createElement('div'); e.style.cssText = cssText; A.appendChild(e); return e; }
- if (luna === 'piena') {
-  d('position:absolute;inset:0;background:radial-gradient(ellipse at 50% -15%,rgba(225,232,255,.30),transparent 58%);mix-blend-mode:screen');
-  d('position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(220,226,240,.35)');
-  d('position:absolute;top:14px;right:16px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fbf8f0,#e4ddcc 60%,#c9c1b0);' + (piano ? 'box-shadow:0 0 20px 6px rgba(240,236,226,.5)' : 'animation:nfRespira 4s ease-in-out infinite'));
- }
- if (luna === 'nuova') {
-  d('position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(0,0,0,.62))');
-  d('position:absolute;top:14px;right:16px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(160,150,170,.45);background:#060506');
- }
- var STRISCIA = { oro: 'linear-gradient(90deg,#8a6a2a,#f0d48a,#8a6a2a)', carnevale: 'linear-gradient(90deg,#6b2a8a 0 33.3%,#2f8a4a 33.3% 66.6%,#D4AF6A 66.6%)', candele: 'linear-gradient(90deg,transparent,#e08a20,transparent)' };
+ var STRISCIA = { oro: 'linear-gradient(90deg,#8a6a2a,#f0d48a,#8a6a2a)', carnevale: 'linear-gradient(90deg,#6b2a8a 0 33.3%,#2f8a4a 33.3% 66.6%,#D4AF6A 66.6%)' };
  if (festa) { d('position:absolute;left:0;right:0;top:0;height:4px;background:' + (STRISCIA[festa] || STRISCIA.oro)); }
  if (festa === 'oro') {
   for (var s = 0; s < 22; s++) { d('position:absolute;left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;width:3px;height:3px;border-radius:50%;background:#f0d48a;box-shadow:0 0 6px #f0d48a;' + (piano ? 'opacity:.6' : 'animation:nfLuccica ' + (2.5 + Math.random() * 3) + 's ease-in-out ' + (Math.random() * 3) + 's infinite')); }
- }
- if (festa === 'candele') {
-  ['left:-70px', 'right:-70px'].forEach(function (lato) { d('position:absolute;bottom:-70px;' + lato + ';width:240px;height:240px;background:radial-gradient(circle,rgba(255,170,60,.42),transparent 65%);' + (piano ? '' : 'animation:nfFiamma 3.2s ease-in-out infinite')); });
  }
  if (festa === 'carnevale' && oggiMardi && !piano) {
   var col = ['#9b5ad0', '#3fb36b', '#D4AF6A'];
