@@ -1010,7 +1010,7 @@
   setInterval(function () { if (fermo) { return; } if (document.hidden) { return; } pos = (pos + passo()) % L.length; if (pos % passo() !== 0) { pos = 0; } cambia(); }, SECONDI * 1000);
  }
 
- var chiave = 'nf-vetrina3-' + giorno(), salvati = null;
+ var chiave = 'nf-vetrina4-' + giorno(), salvati = null;
  try { salvati = JSON.parse(sessionStorage.getItem(chiave) || 'null'); } catch (e) { salvati = null; }
  if (salvati) { avvia(salvati); return; }
  Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })).then(function (docs) {
