@@ -931,7 +931,7 @@
  var SALTA = ['regolamento', 'modello', 'leggere', 'prestavolt', 'elenco', 'importante', 'annuncio', 'info', 'dark mode', 'forumfree', 'app ', 'guida', 'tutorial'];
  var QUANTI = 0, SECONDI = 7;
  /* le coppie da mostrare vicine: basta un nome a testa, come compare nella scheda */
- var COPPIE = [['Nazir', 'Kovu'], ['Perseus', 'Noah'], ['Ezekiel', 'Leander'], ['Jaanus', 'Helena'], ['Lucien', 'Caspian'], ['Hyde', 'Victor'], ['Kieran', 'Caleb']];
+ var COPPIE = [['Nazir', 'Kovu'], ['Perseus', 'Noah'], ['Ezekiel', 'Leander'], ['Jaanus', 'Helena'], ['Lucien', 'Caspian'], ['Hyde', 'Victor'], ['Kieran', 'Caleb'], ['Odile', 'James'], ['Hansel', 'Matthew'], ['Cosmo', 'Ravi']];
  /* ===== fine della parte da modificare ===== */
  function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
  function el(t, css, testo) { var e = document.createElement(t); if (css) { e.style.cssText = imp(css); } if (testo) { e.textContent = testo; } return e; }
