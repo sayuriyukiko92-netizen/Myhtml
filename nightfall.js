@@ -1021,9 +1021,9 @@
   setInterval(function () { if (fermo) { return; } if (document.hidden) { return; } pos = (pos + 1) % P.length; cambia(); }, SECONDI * 1000);
  }
 
- var chiave = 'nf-vetrina5-' + giorno(), salvati = null;
+ var chiave = 'nf-vetrina6-' + giorno(), salvati = null;
  try { salvati = JSON.parse(sessionStorage.getItem(chiave) || 'null'); } catch (e) { salvati = null; }
- if (salvati) { avvia(salvati); return; }
+ if (salvati) { if (salvati.length !== 0) { avvia(salvati); return; } }
  Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })).then(function (docs) {
   var visti = {}, C = [];
   docs.forEach(function (d) {
@@ -1039,7 +1039,18 @@
    }
   });
   var prova = QUANTI === 0 ? C : C.slice(0, QUANTI + 4);
-  return Promise.all(prova.map(function (p) { return leggi('/?t=' + p.id).then(function (d) {
+  /* le schede si leggono a gruppi di 3, una pausa tra un gruppo e l'altro, e chi non risponde si riprova una volta: troppe richieste insieme il forum le blocca */
+  function aTurni(lista, fn) {
+   var out = [], i = 0;
+   function giro() {
+    if (i === Math.max(i, lista.length)) { return Promise.resolve(out); }
+    var pezzo = lista.slice(i, i + 3); i = i + 3;
+    return Promise.all(pezzo.map(fn)).then(function (r) { out = out.concat(r); return new Promise(function (ok) { setTimeout(ok, 250); }); }).then(giro);
+   }
+   return giro();
+  }
+  function una(p) { return leggi('/?t=' + p.id).then(function (d) { if (d ? d.querySelector('.nfsc') : null) { return d; } return new Promise(function (ok) { setTimeout(ok, 800); }).then(function () { return leggi('/?t=' + p.id); }); }); }
+  return aTurni(prova, function (p) { return una(p).then(function (d) {
    var sc = d ? d.querySelector('.nfsc') : null; if (!sc) { return null; }
    var img = sc.querySelector('.nfsc-polaroid img'); if (!img) { return null; }
    var nome = tx(sc.querySelector('.nfsc-name')), lav = '', faz = '', col = '';
@@ -1048,9 +1059,11 @@
    var bx = sc.querySelectorAll('.nfsc-box');
    for (var q = 0; q !== bx.length; q++) { if (tx(bx[q].querySelector('h4')).indexOf('Fazione') === 0) { var ps = bx[q].querySelectorAll('p'); if (ps.length === 1) { var sp = ps[0].querySelector('span'); faz = tx(sp); col = sp ? (sp.getAttribute('style') || '').replace(/.*color:\s*([#a-z0-9]+).*/i, '$1') : ''; } } }
    return { id: p.id, nome: vuoto(nome) ? p.nome : nome, gif: img.getAttribute('src'), lavoro: vuoto(lav) ? '' : lav, fazione: vuoto(faz) ? '' : faz, col: /^#[0-9a-f]{3,8}$/i.test(col) ? col : '' };
-  }); })).then(function (R) {
-   var L = ordina(R.filter(function (x) { return x; })); if (QUANTI !== 0) { L = L.slice(0, QUANTI); }
-   try { sessionStorage.setItem(chiave, JSON.stringify(L)); } catch (e) {}
+  }); }).then(function (R) {
+   var buoni = R.filter(function (x) { return x; });
+   var L = ordina(buoni); if (QUANTI !== 0) { L = L.slice(0, QUANTI); }
+   /* si salva solo se ha letto quasi tutte le schede, così un caricamento andato male non resta in memoria per tutto il giorno */
+   if (buoni.length !== 0 && buoni.length * 4 === Math.max(buoni.length * 4, prova.length * 3)) { try { sessionStorage.setItem(chiave, JSON.stringify(L)); } catch (e) {} }
    avvia(L);
   });
  });
