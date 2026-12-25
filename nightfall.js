@@ -1077,7 +1077,9 @@
  var SALTA = ['regolamento', 'modello', 'leggere', 'prestavolt', 'elenco', 'importante', 'annuncio', 'info', 'dark mode', 'forumfree', 'app ', 'guida', 'tutorial'];
  var QUANTI = 0, SECONDI = 7;
  /* i gruppi da mostrare vicini, coppie o terzetti: basta un nome a testa, come compare nella scheda, e l'ordine è quello in cui escono ( nel terzetto il secondo sta al centro) */
- var COPPIE = [['Nazir', 'Kovu'], ['Perseus', 'Noah'], ['Ezekiel', 'Leander'], ['Jaanus', 'Helena'], ['Lucien', 'Caspian'], ['Hyde', 'Victor'], ['Kieran', 'Caleb'], ['Odile', 'James'], ['Hansel', 'Matthew'], ['Blake', 'Poe'], ['Leto', 'Cosmo', 'Ravi'], ['Sterling', 'Lazarus']];
+ var COPPIE = [['Nazir', 'Kovu'], ['Ezekiel', 'Leander'], ['Leto', 'Cosmo', 'Ravi'], ['Blake', 'Poe'], ['Jaanus', 'Helena'], ['Odile', 'Shane'], ['Hansel', 'Matthew'], ['Noah', 'Perseus'], ['Sterling', 'Lazarus'], ['Hyde', 'Victor'], ['Lucien', 'Caspian']];
+ /* il gruppo che esce sempre nella prima pagina ( basta un nome del gruppo, lasciare '' per nessuno) */
+ var PRIMA = 'Nazir';
  /* ===== fine della parte da modificare ===== */
  function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
  function el(t, css, testo) { var e = document.createElement(t); if (css) { e.style.cssText = imp(css); } if (testo) { e.textContent = testo; } return e; }
@@ -1098,11 +1100,14 @@
  function parole(n) { return norm(n).split(/[^a-z0-9]+/).filter(function (x) { return x.length !== 0; }); }
  function ordina(T) {
   var r = seme(giorno()), usati = {}, unita = [], soli = [];
-  function trova(nome) { var k = norm(nome), f = -1; T.forEach(function (p, i) { if (f === -1) { if (!usati[i]) { if (parole(p.nome).indexOf(k) !== -1) { f = i; } } } }); return f; }
-  COPPIE.forEach(function (c) { var presi = []; for (var q = 0; q !== c.length; q++) { var a = trova(c[q]); if (a === -1) { presi.forEach(function (x) { delete usati[x]; }); return; } usati[a] = 1; presi.push(a); } unita.push(presi.map(function (x) { return T[x]; })); });
+  function trova(nome) { var k = norm(nome), f = -1; T.forEach(function (p, i) { if (f === -1) { if (!usati[i]) { var w = parole(p.nome).concat(parole(p.titolo || '')); if (w.indexOf(k) !== -1) { f = i; } } } }); return f; }
+  var mancano = [];
+  COPPIE.forEach(function (c) { var presi = []; for (var q = 0; q !== c.length; q++) { var a = trova(c[q]); if (a === -1) { mancano.push(c[q]); presi.forEach(function (x) { delete usati[x]; }); return; } usati[a] = 1; presi.push(a); } unita.push(presi.map(function (x) { return T[x]; })); });
   T.forEach(function (p, i) { if (!usati[i]) { soli.push([p]); } });
   var G = unita.concat(soli);
   for (var q = G.length - 1; q !== 0 && q !== -1; q--) { var w = Math.floor(r() * (q + 1)), y = G[q]; G[q] = G[w]; G[w] = y; }
+  if (PRIMA) { var kp = norm(PRIMA); for (var z = 0; z !== G.length; z++) { if (G[z].some(function (p) { return parole(p.nome).concat(parole(p.titolo || '')).indexOf(kp) !== -1; })) { G.unshift(G.splice(z, 1)[0]); break; } } }
+  if (mancano.length !== 0) { try { console.warn('Vetrina: non trovo ' + mancano.join(', ')); } catch (e) {} box.setAttribute('data-mancano', mancano.join(', ')); if (location.search.indexOf('vetrina=prova') !== -1) { setTimeout(function () { box.appendChild(el('div', 'font:12px Georgia,serif;color:#ff8fa3;margin:8px 0 0;', 'Non trovo: ' + mancano.join(', '))); }, 0); } }
   return G;
  }
  function impagina(G, n) {
@@ -1167,7 +1172,7 @@
   setInterval(function () { if (fermo) { return; } if (document.hidden) { return; } pos = (pos + 1) % P.length; cambia(); }, SECONDI * 1000);
  }
 
- var chiave = 'nf-vetrina6-' + giorno(), salvati = null;
+ var chiave = 'nf-vetrina7-' + giorno(), salvati = null;
  try { salvati = JSON.parse(sessionStorage.getItem(chiave) || 'null'); } catch (e) { salvati = null; }
  if (salvati) { if (salvati.length !== 0) { avvia(salvati); return; } }
  Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })).then(function (docs) {
@@ -1204,7 +1209,7 @@
    for (var k = 0; k !== pp.length; k++) { if (tx(pp[k].querySelector('h5')) === 'Professione') { lav = tx(pp[k].querySelector('p')).split('\u00b7')[0].trim(); } }
    var bx = sc.querySelectorAll('.nfsc-box');
    for (var q = 0; q !== bx.length; q++) { if (tx(bx[q].querySelector('h4')).indexOf('Fazione') === 0) { var ps = bx[q].querySelectorAll('p'); if (ps.length === 1) { var sp = ps[0].querySelector('span'); faz = tx(sp); col = sp ? (sp.getAttribute('style') || '').replace(/.*color:\s*([#a-z0-9]+).*/i, '$1') : ''; } } }
-   return { id: p.id, nome: vuoto(nome) ? p.nome : nome, gif: img.getAttribute('src'), lavoro: vuoto(lav) ? '' : lav, fazione: vuoto(faz) ? '' : faz, col: /^#[0-9a-f]{3,8}$/i.test(col) ? col : '' };
+   return { id: p.id, titolo: p.nome, nome: vuoto(nome) ? p.nome : nome, gif: img.getAttribute('src'), lavoro: vuoto(lav) ? '' : lav, fazione: vuoto(faz) ? '' : faz, col: /^#[0-9a-f]{3,8}$/i.test(col) ? col : '' };
   }); }).then(function (R) {
    var buoni = R.filter(function (x) { return x; });
    var L = ordina(buoni); if (QUANTI !== 0) { L = L.slice(0, QUANTI); }
