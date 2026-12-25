@@ -1077,7 +1077,7 @@
  var SALTA = ['regolamento', 'modello', 'leggere', 'prestavolt', 'elenco', 'importante', 'annuncio', 'info', 'dark mode', 'forumfree', 'app ', 'guida', 'tutorial'];
  var QUANTI = 0, SECONDI = 7;
  /* i gruppi da mostrare vicini, coppie o terzetti: basta un nome a testa, come compare nella scheda, e l'ordine è quello in cui escono ( nel terzetto il secondo sta al centro) */
- var COPPIE = [['Nazir', 'Kovu'], ['Ezekiel', 'Leander'], ['Leto', 'Cosmo', 'Ravi'], ['Blake', 'Poe'], ['Jaanus', 'Helena'], ['Odile', 'Shane'], ['Hansel', 'Matthew'], ['Noah', 'Perseus'], ['Sterling', 'Lazarus'], ['Hyde', 'Victor'], ['Lucien', 'Caspian']];
+ var COPPIE = [['Nazir', 'Kovu'], ['Ezekiel', 'Leander'], ['Leto', 'Cosmo', 'Ravi'], ['Blake', 'Poe'], ['Jaanus', 'Helena'], ['Odile', 'Shane'], ['Hansel', 'Matthew'], ['Noah', 'Perseus'], ['Sterling', 'Lazarus'], ['Hyde', 'Victor'], ['Lucien', 'Caspian'], ['Kieran', 'Caleb']];
  /* il gruppo che esce sempre nella prima pagina ( basta un nome del gruppo, lasciare '' per nessuno) */
  var PRIMA = 'Nazir';
  /* ===== fine della parte da modificare ===== */
