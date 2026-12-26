@@ -1453,8 +1453,9 @@
    corpo.appendChild(el('div', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#E5197E;margin:18px 0 8px;', 'HALL OF SHAME'));
    var gs = el('div', 'display:flex;flex-wrap:wrap;gap:12px;margin:0;');
    mieS.forEach(function (b) {
-    var im = el('img', 'display:block;width:130px;height:auto;max-width:42vw;margin:0;border:0;');
-    im.src = b[1]; im.alt = b[0]; im.title = b[0]; im.loading = 'lazy';
+    var im = el('img', 'display:block;width:180px;height:auto;max-width:44vw;margin:0;border:0;cursor:zoom-in;transition:width .2s;');
+    im.src = b[1]; im.alt = b[0]; im.title = b[0] + ' \u00b7 clicca per ingrandire'; im.loading = 'lazy';
+    im.onclick = function () { var g = im.getAttribute('data-nfbig') === '1'; im.setAttribute('data-nfbig', g ? '0' : '1'); im.style.setProperty('width', g ? '180px' : '300px', 'important'); im.style.setProperty('max-width', g ? '44vw' : '90vw', 'important'); im.style.setProperty('cursor', g ? 'zoom-in' : 'zoom-out', 'important'); };
     gs.appendChild(im);
    });
    corpo.appendChild(gs);
