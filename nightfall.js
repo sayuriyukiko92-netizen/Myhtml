@@ -720,7 +720,7 @@
   riga.style.display = 'none';
   var visti = 0;
   nomi.forEach(function (n) { if (!speciale(n)) { if (trova(n) !== -1) { visti++; } } });
-  var box = el('div', 'display:block;width:100%;max-width:900px;margin:0 auto 14px;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
+  var box = el('div', 'display:block;width:100%;max-width:900px;margin:14px auto 0;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
   var testa = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
   testa.setAttribute('role', 'button'); testa.setAttribute('tabindex', '0');
   testa.appendChild(el('span', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;', 'PASSAPORTO \u00b7 ' + (nomi.length === 1 ? '1 BIGLIETTO CONSERVATO' : nomi.length + ' BIGLIETTI CONSERVATI')));
@@ -737,7 +737,8 @@
   testa.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } };
   box.appendChild(testa); box.appendChild(corpo);
   var sc = riga.closest ? riga.closest('.nfsc') : null;
-  if (sc) { sc.parentNode.insertBefore(box, sc); } else { riga.parentNode.insertBefore(box, riga); }
+  box.setAttribute('data-nfpassbox', '1');
+  if (sc) { sc.parentNode.insertBefore(box, sc.nextSibling); } else { riga.parentNode.insertBefore(box, riga); }
  }
  function via() { var l = document.querySelectorAll('.nf-pass'); for (var i = 0; i !== l.length; i++) { passaporto(l[i]); } }
  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', via); } else { via(); }
@@ -1410,7 +1411,7 @@
   var M = elenco(sc, 'nf-medaglie'), B = elenco(sc, 'nf-badge');
   var mieM = MEDAGLIE.filter(function (m) { return M.indexOf(norm(m[0])) !== -1; }).length;
   var mieB = BADGE.filter(function (b) { return B.indexOf(norm(b[0])) !== -1; });
-  var box = el('div', 'display:block;width:100%;max-width:900px;margin:0 auto 14px;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
+  var box = el('div', 'display:block;width:100%;max-width:900px;margin:14px auto 0;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
   var testa = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
   testa.setAttribute('role', 'button'); testa.setAttribute('tabindex', '0');
   testa.appendChild(el('span', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;', 'MEDAGLIE \u00b7 ' + mieM + ' DI ' + MEDAGLIE.length + (mieB.length ? ' \u00b7 ' + mieB.length + (mieB.length === 1 ? ' BADGE' : ' BADGE') : '')));
@@ -1447,7 +1448,8 @@
   testa.onclick = apri;
   testa.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } };
   box.appendChild(testa); box.appendChild(corpo);
-  sc.parentNode.insertBefore(box, sc);
+  var dopo = sc.nextSibling; while (dopo && dopo.nodeType === 1 && dopo.getAttribute('data-nfpassbox')) { dopo = dopo.nextSibling; }
+  sc.parentNode.insertBefore(box, dopo);
  }
  function via() {
   var fatte = [];
