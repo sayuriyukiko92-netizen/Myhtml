@@ -1348,7 +1348,7 @@
 
 /* ===== Medaglie e badge ===== */
 (function () {
- var righe = document.querySelectorAll('.nf-medaglie, .nf-badge');
+ var righe = document.querySelectorAll('.nf-medaglie, .nf-badge, .nf-shame');
  if (righe.length === 0) { return; }
  /* ===== da modificare: medaglie ['Nome', 'icona', 'come si ottiene'] (l'ultima colonna 's' = medaglia di stagione) e badge ['Nome', 'icona', 'frase', 'colore'] ===== */
  var MEDAGLIE = [
@@ -1362,6 +1362,10 @@
   ['Hell \u0026 Back', 'fiamma', '\u00c8 uscito da una maledizione o da un patto d\u2019anima'],
   ['Urban Legend', 'corona', '\u00c8 finito tre volte alla radio, nella Gazette'],
   ['Whitewashed Graves', 'stella', 'Season I \u00b7 ha giocato la stagione delle tombe aperte', 's']
+ ];
+ /* Hall of Shame: ['Nome', 'link dell\'immagine PNG'] */
+ var SHAME = [
+  ['Relationship Pending', 'https://i.imgur.com/dQpRS84.png']
  ];
  var BADGE = [
   ['Moon Child', 'luna', 'Born under a bad moon', '#C9B8E8'],
@@ -1408,13 +1412,14 @@
  function disegna(sc) {
   if (sc.getAttribute('data-nfmed')) { return; }
   sc.setAttribute('data-nfmed', '1');
-  var M = elenco(sc, 'nf-medaglie'), B = elenco(sc, 'nf-badge');
+  var M = elenco(sc, 'nf-medaglie'), B = elenco(sc, 'nf-badge'), S = elenco(sc, 'nf-shame');
   var mieM = MEDAGLIE.filter(function (m) { return M.indexOf(norm(m[0])) !== -1; }).length;
   var mieB = BADGE.filter(function (b) { return B.indexOf(norm(b[0])) !== -1; });
+  var mieS = SHAME.filter(function (b) { return S.indexOf(norm(b[0])) !== -1; });
   var box = el('div', 'display:block;width:100%;max-width:900px;margin:14px auto 0;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
   var testa = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
   testa.setAttribute('role', 'button'); testa.setAttribute('tabindex', '0');
-  testa.appendChild(el('span', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;', 'MEDAGLIE \u00b7 ' + mieM + ' DI ' + MEDAGLIE.length + (mieB.length ? ' \u00b7 ' + mieB.length + (mieB.length === 1 ? ' BADGE' : ' BADGE') : '')));
+  testa.appendChild(el('span', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;', 'MEDAGLIE \u00b7 ' + mieM + ' DI ' + MEDAGLIE.length + (mieB.length ? ' \u00b7 ' + mieB.length + ' BADGE' : '') + (mieS.length ? ' \u00b7 ' + mieS.length + ' SHAME' : '')));
   var frec = el('span', 'font-size:13px;color:#a08a96;', 'apri'); testa.appendChild(frec);
   var corpo = el('div', 'display:none;padding:16px 18px 18px;border-top:1px solid #3a1f2c;');
   var g = el('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px 10px;margin:0;');
@@ -1443,6 +1448,16 @@
     t.appendChild(tx); gb.appendChild(t);
    });
    corpo.appendChild(gb);
+  }
+  if (mieS.length) {
+   corpo.appendChild(el('div', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#E5197E;margin:18px 0 8px;', 'HALL OF SHAME'));
+   var gs = el('div', 'display:flex;flex-wrap:wrap;gap:12px;margin:0;');
+   mieS.forEach(function (b) {
+    var im = el('img', 'display:block;width:130px;height:auto;max-width:42vw;margin:0;border:0;');
+    im.src = b[1]; im.alt = b[0]; im.title = b[0]; im.loading = 'lazy';
+    gs.appendChild(im);
+   });
+   corpo.appendChild(gs);
   }
   function apri() { var chiuso = corpo.style.display === 'none'; corpo.style.setProperty('display', chiuso ? 'block' : 'none', 'important'); frec.textContent = chiuso ? 'chiudi' : 'apri'; }
   testa.onclick = apri;
