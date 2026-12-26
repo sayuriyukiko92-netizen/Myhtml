@@ -1352,21 +1352,42 @@
  if (righe.length === 0) { return; }
  /* ===== da modificare: medaglie ['Nome', 'icona', 'come si ottiene'] (l'ultima colonna 's' = medaglia di stagione) e badge ['Nome', 'icona', 'frase', 'colore'] ===== */
  var MEDAGLIE = [
-  ['First Home', 'chiave', 'Ha una casa tutta sua, in affitto o di propriet\u00e0'],
-  ['First Full Moon', 'luna', 'Ha giocato una role nella notte di luna piena'],
-  ['First Pact', 'pergamena', 'Ha registrato il suo primo patto o giuramento'],
-  ['Till Death', 'cuore', 'Un legame d\u2019amore giocato e confermato da tutti e due i player'],
-  ['First Blood', 'spade', 'Ha vinto il suo primo scontro con i dadi'],
-  ['One Year', 'torta', 'Un anno intero a New Orleans'],
-  ['Grave Survivor', 'teschio', '\u00c8 sopravvissuto a una ferita mortale'],
-  ['Hell \u0026 Back', 'fiamma', '\u00c8 uscito da una maledizione o da un patto d\u2019anima'],
-  ['Urban Legend', 'corona', '\u00c8 finito tre volte alla radio, nella Gazette'],
-  ['Whitewashed Graves', 'stella', 'Season I \u00b7 ha giocato la stagione delle tombe aperte', 's']
+  ['First Home', 'chiave', 'Ha comprato la sua prima casa a New Orleans ( l\u2019affitto non conta)', '', 'https://i.imgur.com/cZwJbC0.png', 'La prima casa acquistata a New Orleans'],
+  ['First Full Moon', 'luna', 'Ha giocato una role nella notte di luna piena', '', 'https://i.imgur.com/ICFGCqF.png', 'La tua prima luna piena'],
+  ['First Pact', 'pergamena', 'Ha registrato il suo primo patto o giuramento', '', 'https://i.imgur.com/0uwK1RZ.png', 'Il tuo primo patto'],
+  ['Till Death', 'cuore', 'Un legame d\u2019amore giocato e confermato da tutti e due i player', '', 'https://i.imgur.com/iBEqJbb.png', 'Finch\u00e9 morte non ci separi'],
+  ['First Battle', 'spade', 'Ha vinto il suo primo scontro con i dadi', '', 'https://i.imgur.com/DKgkwH0.png', 'Il tuo primo scontro', 'First Blood'],
+  ['One Year', 'torta', 'Un anno intero a New Orleans', '', 'https://i.imgur.com/sH7WNHf.png', 'Un anno di gioco con noi'],
+  ['Grave Survivor', 'teschio', '\u00c8 sopravvissuto a una ferita mortale', '', 'https://i.imgur.com/mZ9HjVC.png', 'Sei sopravvissuto a una grande perdita in gioco'],
+  ['Hell \u0026 Back', 'fiamma', '\u00c8 uscito da una maledizione o da un patto d\u2019anima', '', 'https://i.imgur.com/8LT00gA.png', 'Tornato dall\u2019inferno'],
+  ['Urban Legend', 'corona', '\u00c8 finito tre volte alla radio, nella Gazette', '', 'https://i.imgur.com/7Zo6Trs.png', 'Leggenda di New Orleans'],
+  ['Whitewashed Graves', 'stella', 'Season I \u00b7 ha giocato la stagione delle tombe aperte', 's', 'https://i.imgur.com/tr8LKG0.png', 'Season I \u00b7 le tombe aperte']
  ];
- /* Hall of Shame: ['Nome', 'link dell\'immagine PNG'] */
+ /* ogni medaglia: ['Nome', 'icona di riserva', 'come si ottiene', 's' se di stagione, 'link immagine', 'frase', 'vecchio nome'] */
+ function haM(M, m) { return M.indexOf(norm(m[0])) !== -1 || (m[6] ? M.indexOf(norm(m[6])) !== -1 : false); }
+ /* Hall of Shame: ['Nome', 'link dell\'immagine PNG', 'frase'] in ordine alfabetico */
  var SHAME = [
-  ['Relationship Pending', 'https://i.imgur.com/dQpRS84.png']
+  ["Academic Overkill", 'https://i.imgur.com/D9URvGv.png', "Potrei spiegartelo, hai sei ore?"],
+  ["Accidental Dad", 'https://i.imgur.com/XcbuUJ1.png', "Mi sono distratto cinque minuti"],
+  ["Always Wrong", 'https://i.imgur.com/ZFXRDk1.png', "Nel posto sbagliato, nel momento sbagliato"],
+  ["Anger Management", 'https://i.imgur.com/Kui1fsX.png', "Corso mai frequentato"],
+  ["Asked for It", 'https://i.imgur.com/LlgowmT.png', "Io l\u2019avevo detto"],
+  ["Bad Influence", 'https://i.imgur.com/EZIuTyn.png', "Sono io la pessima idea"],
+  ["Brozonato", 'https://i.imgur.com/ZLzZjl2.png', "Fidanzati? No, bro"],
+  ["Critical Failure", 'https://i.imgur.com/Ej0dqts.png', "Neppure i dadi ti vogliono bene"],
+  ["Drama Magnet", 'https://i.imgur.com/4R3ckM2.png', "Non cerco il dramma, \u00e8 lui che trova me"],
+  ["Emotionally Doomed", 'https://i.imgur.com/5a4rq64.png', "Emotivamente compromesso"],
+  ["Failed Successfully", 'https://i.imgur.com/GzWN4fi.png', "E\u2019 andata male ma con stile"],
+  ["Graveyard Girlie", 'https://i.imgur.com/sw48hq3.png', "Preferisco la compagnia dei morti"],
+  ["Heartbreak Loyalty Card", 'https://i.imgur.com/7mfW2Lh.png', "I knew it would hurt, I chose you anyway"],
+  ["I Can Fix Him", 'https://i.imgur.com/U4LCf9e.png', "Spoiler: no, non potevo"],
+  ["Poor Life Choices", 'https://i.imgur.com/gvji0pI.png', "Una serie di decisioni discutibili"],
+  ["Red Flag CEO", 'https://i.imgur.com/QnVKesr.png', "Non sono una red flag, sono il modello originale"],
+  ["Red Flag Collector", 'https://i.imgur.com/LAT9Urg.png', "Sono decorazioni, vero?"],
+  ["Relationship Pending", 'https://i.imgur.com/pG5067y.png', "Ma quindi stiamo insieme?"],
+  ["Vintage Drama Queen", 'https://i.imgur.com/ycMwm2Y.png', "I\u2019ve been dramatic for centuries"]
  ];
+ /* Signature: ['Nome', 'icona', 'frase', 'colore'] per quelli ancora disegnati dallo script */
  var BADGE = [
   ['Moon Child', 'luna', 'Born under a bad moon', '#C9B8E8'],
   ['Bad Decisions Club', 'cuorerotto', 'No regrets. Probably.', '#F07AAE'],
@@ -1377,7 +1398,32 @@
   ['After Dark', 'calice', 'The night belongs to us', '#F07AAE'],
   ['Haunted', 'fantasma', 'It\u2019s complicated', '#A7D49B'],
   ['Academic Victim', 'libro', 'Tulane University', '#A7D49B'],
-  ['Emotionally Doomed', 'cuore', 'In love. Unfortunately.', '#F07AAE']
+  /* da qui in poi con l'immagine: ['Nome', '', 'frase', '', 'link immagine', 'altro nome'] */
+  ["Bad at Feelings", '', "I overthink, I overfeel", '', 'https://i.imgur.com/hFW3QNz.png'],
+  ["Bayou Survivor", '', "Mosquitoes fear my commitment", '', 'https://i.imgur.com/hATFfdE.png'],
+  ["Chaos Agent", '', "A little push in the right wrong direction", '', 'https://i.imgur.com/BPdZbbq.png'],
+  ["City Secrets", '', "Some things are better left in the Quarter", '', 'https://i.imgur.com/WjcEB5I.png'],
+  ["Critical Mess", '', "Maximum impact, minimum control", '', 'https://i.imgur.com/7DtHjvP.png'],
+  ["The Crossroads", '', "A deal away from better judgement", '', 'https://i.imgur.com/zrdGsSH.png', "The Crossroad"],
+  ["Doomed Romance", '', "I knew better, I did it anyway", '', 'https://i.imgur.com/WFQP0ck.png'],
+  ["Ex Files", '', "Closed cases, open wounds, still entertaining", '', 'https://i.imgur.com/0xUsp3D.png'],
+  ["French Quarter", '', "Pretty streets, questionable decisions", '', 'https://i.imgur.com/WMiClDG.png'],
+  ["Ghost Tour", '', "History\u2019s most persistent guests", '', 'https://i.imgur.com/YYUAcz8.png'],
+  ["Heart on Fire", '', "It\u2019s fine, I\u2019m just a little obsessed", '', 'https://i.imgur.com/RMfVYtt.png'],
+  ["Heart Thief", '', "Steals hearts and leaves polite notes", '', 'https://i.imgur.com/xDXTyOX.png'],
+  ["Just Friends", '', "A completely normal amount of tension", '', 'https://i.imgur.com/p1UXG35.png'],
+  ["Kiss of Chaos", '', "One kiss to ruin my plans", '', 'https://i.imgur.com/7ij8PZn.png'],
+  ["Last Call", '', "One more round won\u2019t summon anything\u2026 probably", '', 'https://i.imgur.com/FTPJkPN.png'],
+  ["Love Bites", '', "A little passion. A little peril.", '', 'https://i.imgur.com/yrDpukE.png'],
+  ["Mardi Chaos", '', "Sequins, sins and zero regrets", '', 'https://i.imgur.com/ZQDCDFI.png'],
+  ["Master of Disaster", '', "A well-planned catastrophe", '', 'https://i.imgur.com/OhiyAiW.png'],
+  ["Night Shift", '', "Thrives on caffeine, chaos and moonlight", '', 'https://i.imgur.com/q8xiDVK.png'],
+  ["Red Flag", '', "I see it. I wave it. I still flirt.", '', 'https://i.imgur.com/YFT6qCy.png'],
+  ["Roll for Chaos", '', "Because restraint is boring", '', 'https://i.imgur.com/os2yD7y.png'],
+  ["Still Alive", '', "Against all odds (again)", '', 'https://i.imgur.com/tbVxAgC.png'],
+  ["Toxic Soulmates", '', "Terrible for my sanity, perfect for me", '', 'https://i.imgur.com/XjPUIGA.png'],
+  ["Wrong Turn", '', "Somehow still an adventure", '', 'https://i.imgur.com/uvvmNAE.png'],
+  ["Zero Plan", '', "And it\u2019s working somehow", '', 'https://i.imgur.com/NxQmBQk.png', "Zero Plans"]
  ];
  /* ===== fine della parte da modificare ===== */
  var ICONE = {
@@ -1409,12 +1455,18 @@
   s.appendChild(p); s.style.cssText = imp('display:block;'); return s;
  }
  function elenco(sc, cls) { var r = sc.querySelector('.' + cls); if (!r) { return []; } return (r.textContent || '').split(/\s*[\u00b7;\n]\s*/).map(function (x) { return norm(x); }).filter(function (x) { return x.length !== 0; }); }
+ function foto(b, lato) {
+  var im = el('img', 'display:block;width:' + lato + 'px;height:auto;max-width:44vw;margin:0;border:0;cursor:zoom-in;transition:width .2s;');
+  im.src = b[4]; im.alt = b[0] + (b[2] ? ' \u00b7 ' + b[2] : ''); im.title = b[0] + (b[2] ? ' \u00b7 ' + b[2] : '') + ' \u00b7 clicca per ingrandire'; im.loading = 'lazy';
+  im.onclick = function () { var g = im.getAttribute('data-nfbig') === '1'; im.setAttribute('data-nfbig', g ? '0' : '1'); im.style.setProperty('width', g ? lato + 'px' : '300px', 'important'); im.style.setProperty('max-width', g ? '44vw' : '90vw', 'important'); im.style.setProperty('cursor', g ? 'zoom-in' : 'zoom-out', 'important'); };
+  return im;
+ }
  function disegna(sc) {
   if (sc.getAttribute('data-nfmed')) { return; }
   sc.setAttribute('data-nfmed', '1');
   var M = elenco(sc, 'nf-medaglie'), B = elenco(sc, 'nf-badge'), S = elenco(sc, 'nf-shame');
-  var mieM = MEDAGLIE.filter(function (m) { return M.indexOf(norm(m[0])) !== -1; }).length;
-  var mieB = BADGE.filter(function (b) { return B.indexOf(norm(b[0])) !== -1; });
+  var mieM = MEDAGLIE.filter(function (m) { return haM(M, m); }).length;
+  var mieB = BADGE.filter(function (b) { return B.indexOf(norm(b[0])) !== -1 || (b[5] ? B.indexOf(norm(b[5])) !== -1 : false); });
   var mieS = SHAME.filter(function (b) { return S.indexOf(norm(b[0])) !== -1; });
   var box = el('div', 'display:block;width:100%;max-width:900px;margin:14px auto 0;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
   var testa = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
@@ -1422,15 +1474,22 @@
   testa.appendChild(el('span', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;', 'MEDAGLIE \u00b7 ' + mieM + ' DI ' + MEDAGLIE.length + (mieB.length ? ' \u00b7 ' + mieB.length + ' BADGE' : '') + (mieS.length ? ' \u00b7 ' + mieS.length + ' SHAME' : '')));
   var frec = el('span', 'font-size:13px;color:#a08a96;', 'apri'); testa.appendChild(frec);
   var corpo = el('div', 'display:none;padding:16px 18px 18px;border-top:1px solid #3a1f2c;');
-  var g = el('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px 10px;margin:0;');
+  var g = el('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px 10px;margin:0;align-items:start;');
   MEDAGLIE.forEach(function (m) {
-   var on = M.indexOf(norm(m[0])) !== -1, s = m[3] === 's', c = s ? '#E5197E' : '#D4AF6A';
+   var on = haM(M, m), s = m[3] === 's', c = s ? '#E5197E' : '#D4AF6A';
    var w = el('div', 'display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;text-align:center;' + (on ? '' : 'opacity:.32;filter:grayscale(1);'));
    w.title = m[2];
    var cerchio = el('div', 'width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0;background:#1d1219;border:1px solid ' + c + ';' + (on ? 'box-shadow:0 0 12px ' + (s ? 'rgba(229,25,126,.55)' : 'rgba(212,175,106,.4)') + ',inset 0 0 8px rgba(0,0,0,.6);' : ''));
-   cerchio.appendChild(icona(m[1], c, 28));
-   w.appendChild(cerchio);
-   w.appendChild(el('div', 'font:700 11px/1.25 Georgia,serif;color:' + (on ? '#F2E6D6' : '#a08a96') + ';', m[0]));
+   if (m[4]) {
+    var mi = el('img', 'display:block;width:104px;height:auto;margin:0;border:0;');
+    mi.src = m[4]; mi.alt = m[0]; mi.loading = 'lazy';
+    w.appendChild(mi);
+    if (m[5]) { w.appendChild(el('div', 'font:italic 12px/1.3 Georgia,serif;color:' + (on ? '#cfc4b8' : '#a08a96') + ';max-width:120px;', m[5])); }
+   } else {
+    cerchio.appendChild(icona(m[1], c, 28));
+    w.appendChild(cerchio);
+    w.appendChild(el('div', 'font:700 11px/1.25 Georgia,serif;color:' + (on ? '#F2E6D6' : '#a08a96') + ';', m[0]));
+   }
    if (s) { w.appendChild(el('div', 'font:500 8px Cinzel,Georgia,serif;letter-spacing:2px;color:#E5197E;', 'STAGIONE')); }
    g.appendChild(w);
   });
@@ -1438,8 +1497,10 @@
   corpo.appendChild(el('div', 'font:italic 12px Georgia,serif;color:#a08a96;margin:10px 0 0;', 'Quelle spente sono ancora da guadagnare: passaci sopra per sapere come'));
   if (mieB.length) {
    corpo.appendChild(el('div', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;margin:18px 0 8px;', 'SIGNATURE COLLECTION'));
+   var gi = el('div', 'display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px;');
    var gb = el('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:0;');
    mieB.forEach(function (b) {
+    if (b[4]) { gi.appendChild(foto(b, 150)); return; }
     var t = el('div', 'display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid #3a1f2c;');
     t.appendChild(icona(b[1], b[3], 22));
     var tx = el('div', 'display:block;margin:0;min-width:0;');
@@ -1447,17 +1508,13 @@
     tx.appendChild(el('div', 'font:13px Georgia,serif;color:#cfc4b8;', b[2]));
     t.appendChild(tx); gb.appendChild(t);
    });
-   corpo.appendChild(gb);
+   if (gi.childNodes.length) { corpo.appendChild(gi); }
+   if (gb.childNodes.length) { corpo.appendChild(gb); }
   }
   if (mieS.length) {
    corpo.appendChild(el('div', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#E5197E;margin:18px 0 8px;', 'HALL OF SHAME'));
    var gs = el('div', 'display:flex;flex-wrap:wrap;gap:12px;margin:0;');
-   mieS.forEach(function (b) {
-    var im = el('img', 'display:block;width:180px;height:auto;max-width:44vw;margin:0;border:0;cursor:zoom-in;transition:width .2s;');
-    im.src = b[1]; im.alt = b[0]; im.title = b[0] + ' \u00b7 clicca per ingrandire'; im.loading = 'lazy';
-    im.onclick = function () { var g = im.getAttribute('data-nfbig') === '1'; im.setAttribute('data-nfbig', g ? '0' : '1'); im.style.setProperty('width', g ? '180px' : '300px', 'important'); im.style.setProperty('max-width', g ? '44vw' : '90vw', 'important'); im.style.setProperty('cursor', g ? 'zoom-in' : 'zoom-out', 'important'); };
-    gs.appendChild(im);
-   });
+   mieS.forEach(function (b) { gs.appendChild(foto([b[0], '', b[2], '', b[1]], 180)); });
    corpo.appendChild(gs);
   }
   function apri() { var chiuso = corpo.style.display === 'none'; corpo.style.setProperty('display', chiuso ? 'block' : 'none', 'important'); frec.textContent = chiuso ? 'chiudi' : 'apri'; }
