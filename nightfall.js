@@ -581,22 +581,31 @@
  function el(t, css, testo) { var e = document.createElement(t); if (css) { e.className = css; } if (testo) { e.textContent = testo; } return e; }
  function tx(e) { return e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
  function num(b) { var m = /F-?\s*(\d+)/i.exec(tx(b.querySelector('.nf-fav-n'))); return m ? 'F-' + ('0' + parseInt(m[1], 10)).slice(-2) : ''; }
- var css = '.nf-fav{position:relative;max-width:520px;margin:22px auto;padding:22px 22px 16px;background:#efe6d2;color:#2a1f18;border-radius:2px;box-shadow:0 8px 22px rgba(0,0,0,.6);transform:rotate(-.6deg);font:16px/1.5 Spectral,Georgia,serif;text-align:left}'
+ var css = '.nf-fav{position:relative;display:flex;flex-direction:column;max-width:320px;margin:28px auto 34px;padding:24px 20px 18px;background:#f4f1ea;color:#1f1d1b;box-shadow:0 10px 24px rgba(0,0,0,.6);transform:rotate(.8deg);font:14px/1.45 \x27Special Elite\x27,"Courier New",monospace;text-align:left}'
   + '.nf-fav:before{content:\x27\x27;position:absolute;top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#E5197E;box-shadow:0 2px 4px rgba(0,0,0,.6),inset -3px -3px 0 rgba(0,0,0,.25)}'
-  + '.nf-fav-n{font:700 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#8a6a4a}'
-  + '.nf-fav-chi{font:600 10px Cinzel,Georgia,serif;letter-spacing:2px;text-transform:uppercase;color:#7a1a3a;margin-top:2px}'
-  + '.nf-fav-tit{font:italic 600 26px/1.15 \x27Cormorant Garamond\x27,Georgia,serif;color:#1a120d;margin:6px 0 6px}'
-  + '.nf-fav-txt{font-size:15px}'
-  + '.nf-fav-info{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;padding-top:8px;border-top:1px dashed #b49d7a;font:600 10px Cinzel,Georgia,serif;letter-spacing:1px;text-transform:uppercase;color:#5a4636}'
-  + '.nf-fav-premio{color:#7a1a3a}'
-  + '.nf-fav-firma{text-align:right;font:34px/1 \x27Mrs Saint Delafield\x27,cursive;color:#2a1f18;margin-top:4px}'
-  + '.nf-fav-st{position:absolute;top:-13px;right:18px;padding:4px 12px;border-radius:99px;background:#0A0809;font:600 10px Cinzel,Georgia,serif;letter-spacing:2px;text-transform:uppercase;transform:rotate(2deg)}'
+  + '.nf-fav:after{content:\x27\x27;position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,#f4f1ea 0),linear-gradient(45deg,transparent 7px,#f4f1ea 0);background-size:14px 10px;background-position:left bottom}'
+  + '.nf-fav>.nf-fav-chi{order:1;text-align:center;font-size:15px;letter-spacing:2px;text-transform:uppercase}'
+  + '.nf-fav>.nf-fav-n{order:2;text-align:center;font-size:11px;letter-spacing:1px;color:#6b655e;padding-bottom:8px;border-bottom:1px dashed #9a948c}'
+  + '.nf-fav>.nf-fav-n:before{content:\x27favore n. \x27}'
+  + '.nf-fav-tit{order:3;font-size:17px;line-height:1.25;text-transform:uppercase;margin:10px 0 4px}'
+  + '.nf-fav-txt{order:4;font-size:13px;line-height:1.5}'
+  + '.nf-fav-info{order:5;display:flex;flex-direction:column;gap:3px;margin-top:10px;padding-top:8px;border-top:1px dashed #9a948c;font-size:12px;text-transform:uppercase}'
+  + '.nf-fav-info span{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}'
+  + '.nf-fav-info b{font-weight:400}'
+  + '.nf-fav-premio:before{content:\x27premio\x27}'
+  + '.nf-fav-premio{color:#1f1d1b}'
+  + '.nf-fav-info:after{content:\x27\x27;display:block;height:28px;margin-top:10px;background:repeating-linear-gradient(90deg,#1f1d1b 0 2px,transparent 2px 4px,#1f1d1b 4px 5px,transparent 5px 8px,#1f1d1b 8px 11px,transparent 11px 13px)}'
+  + '.nf-fav-firma{order:6;text-align:center;font-size:12px;color:#4a4540;margin-top:6px}'
+  + '.nf-fav-firma:before{content:\x27firmato: \x27}'
+  + '.nf-fav-st{position:absolute;top:-13px;right:14px;padding:4px 12px;border-radius:99px;background:#0A0809;font:600 10px Cinzel,Georgia,serif;letter-spacing:2px;text-transform:uppercase;transform:rotate(3deg);z-index:2;white-space:nowrap}'
   + '.nf-fav-st.libero{border:1px solid #B6FF3B;color:#B6FF3B;box-shadow:0 0 8px rgba(182,255,59,.5)}'
   + '.nf-fav-st.preso{border:1px solid #E5197E;color:#ffd6ea;text-shadow:0 0 6px #E5197E;box-shadow:0 0 10px rgba(229,25,126,.6)}'
   + '.nf-fav-st.fatto{border:1px solid #C9A35E;color:#C9A35E}'
   + '.nf-fav-st.fatto a{color:#C9A35E}'
   + '.nf-fav-st.scaduto{border:1px solid #6a5a64;color:#8f84a0}'
-  + '.nf-fav.chiuso{opacity:.55;filter:grayscale(.6)}'
+  + '.nf-fav.chiuso{opacity:.6;filter:grayscale(.5)}'
+  + '.nf-fav.pagato .nf-fav-txt:after{content:\x27PAGATO\x27;position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);padding:2px 12px;border:3px solid #b3123f;color:#b3123f;font-size:30px;letter-spacing:4px;opacity:.85}'
+  + '.nf-fav.scaduto-b .nf-fav-txt:after{content:\x27SCADUTO\x27;position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);padding:2px 12px;border:3px solid #6a5a64;color:#6a5a64;font-size:26px;letter-spacing:4px;opacity:.85}'
   + '.nf-fav-prendo,.nf-fav-fatto,.nf-fav-libera{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0;padding:8px 14px;border:1px solid #E5197E;border-radius:4px;background:#0d0a0c;color:#E8DCCB;font:15px Georgia,serif}'
   + '.nf-fav-fatto{border-color:#C9A35E}.nf-fav-libera{border-color:#B6FF3B}'
   + '.nf-fav-prendo .nf-fav-n,.nf-fav-fatto .nf-fav-n,.nf-fav-libera .nf-fav-n{font:700 12px Cinzel,Georgia,serif;letter-spacing:2px;color:#C9A35E}'
@@ -666,11 +675,11 @@
    }
    if (s.stato === 'libero') { t.textContent = 'in bacheca'; }
    if (s.stato === 'preso') { t.textContent = 'preso da ' + (s.pg || 'qualcuno'); }
-   if (s.stato === 'scaduto') { t.textContent = 'scaduto'; f.className = f.className + ' chiuso'; }
+   if (s.stato === 'scaduto') { t.textContent = 'scaduto'; f.className = f.className + ' chiuso scaduto-b'; }
    if (s.stato === 'fatto') {
     t.textContent = 'fatto \u00b7 ' + (s.pg || '') + ' ';
     if (s.link) { var a = el('a', '', '\u2192 role'); a.href = s.link; t.appendChild(a); }
-    f.className = f.className + ' chiuso';
+    f.className = f.className + ' chiuso pagato';
    }
    f.appendChild(t);
   }
@@ -1352,78 +1361,145 @@
  if (righe.length === 0) { return; }
  /* ===== da modificare: medaglie ['Nome', 'icona', 'come si ottiene'] (l'ultima colonna 's' = medaglia di stagione) e badge ['Nome', 'icona', 'frase', 'colore'] ===== */
  var MEDAGLIE = [
-  ['First Home', 'chiave', 'Ha comprato la sua prima casa a New Orleans ( l\u2019affitto non conta)', '', 'https://i.imgur.com/cZwJbC0.png', 'La prima casa acquistata a New Orleans'],
-  ['First Full Moon', 'luna', 'Ha giocato una role nella notte di luna piena', '', 'https://i.imgur.com/ICFGCqF.png', 'La tua prima luna piena'],
-  ['First Pact', 'pergamena', 'Ha registrato il suo primo patto o giuramento', '', 'https://i.imgur.com/0uwK1RZ.png', 'Il tuo primo patto'],
-  ['Till Death', 'cuore', 'Un legame d\u2019amore giocato e confermato da tutti e due i player', '', 'https://i.imgur.com/iBEqJbb.png', 'Finch\u00e9 morte non ci separi'],
-  ['First Battle', 'spade', 'Ha vinto il suo primo scontro con i dadi', '', 'https://i.imgur.com/DKgkwH0.png', 'Il tuo primo scontro', 'First Blood'],
-  ['One Year', 'torta', 'Un anno intero a New Orleans', '', 'https://i.imgur.com/sH7WNHf.png', 'Un anno di gioco con noi'],
-  ['Grave Survivor', 'teschio', '\u00c8 sopravvissuto a una ferita mortale', '', 'https://i.imgur.com/mZ9HjVC.png', 'Sei sopravvissuto a una grande perdita in gioco'],
-  ['Hell \u0026 Back', 'fiamma', '\u00c8 uscito da una maledizione o da un patto d\u2019anima', '', 'https://i.imgur.com/8LT00gA.png', 'Tornato dall\u2019inferno'],
-  ['Urban Legend', 'corona', '\u00c8 finito tre volte alla radio, nella Gazette', '', 'https://i.imgur.com/7Zo6Trs.png', 'Leggenda di New Orleans'],
-  ['Whitewashed Graves', 'stella', 'Season I \u00b7 ha giocato la stagione delle tombe aperte', 's', 'https://i.imgur.com/tr8LKG0.png', 'Season I \u00b7 le tombe aperte']
+  ["First Home", "chiave", "Ha comprato la sua prima casa a New Orleans ( l\u2019affitto non conta)", "", "https://i.imgur.com/bB3vd2P.png", "Your first home in New Orleans"],
+  ["First Full Moon", "luna", "Ha giocato una role nella notte di luna piena", "", "https://i.imgur.com/zdS2hin.png", "Your first full moon"],
+  ["First Pact", "pergamena", "Ha registrato il suo primo patto o giuramento", "", "https://i.imgur.com/iXKhEsV.png", "Your first pact"],
+  ["Till Death", "cuore", "Un legame d\u2019amore giocato e confermato da tutti e due i player", "", "https://i.imgur.com/ZkRguhU.png", "Till death do us part"],
+  ["First Battle", "spade", "Ha vinto il suo primo scontro con i dadi", "", "https://i.imgur.com/aBtoQoz.png", "Your first fight", "First Blood"],
+  ["First Kiss", "cuore", "Il primo bacio giocato in role", "", "https://i.imgur.com/PVFByE4.png", "Finally"],
+  ["One Year", "torta", "Un anno intero di gioco a New Orleans", "", "https://i.imgur.com/abBbdQC.png", "One year with us"],
+  ["Two Years Later", "torta", "Due anni di gioco", "", "https://i.imgur.com/4vmYlrM.png", "Still here, still alive"],
+  ["Founding Member", "stella", "Iscritto nel primo mese del forum, dicembre 2026", "", "https://i.imgur.com/tchlwDl.png", "Here from the very beginning"],
+  ["Beta Tester", "chiave", "Ha giocato durante la beta del forum", "", "https://i.imgur.com/oCgXGQr.png", "Saw New Orleans before anyone else"],
+  ["Storyteller", "pergamena", "100 role concluse", "", "https://i.imgur.com/kSSGtpG.png", "A hundred stories and still hungry"],
+  ["Social Butterfly", "scintilla", "Ha giocato con almeno 10 PG diversi", "", "https://i.imgur.com/yjwnDBl.png", "Knows everyone. Everyone knows them"],
+  ["Group Chat", "calice", "Ha chiuso una role con 5 o pi\u00f9 PG", "", "https://i.imgur.com/6N0IF8P.png", "Chaos, but organized"],
+  ["Matchmaker", "cuore", "Ha fatto nascere una coppia confermata da tutti e due i player", "", "https://i.imgur.com/m27jhqL.png", "Cupid, with fewer wings"],
+  ["Six Full Moons", "luna", "Ha chiuso una role a ogni luna piena per sei mesi di fila", "", "https://i.imgur.com/SCVhKHC.png", "Six moons in a row"],
+  ["Perfect Census", "stella", "Presente a quattro censimenti di fila", "", "https://i.imgur.com/g17VDU6.png", "Never gone"],
+  ["Nocturnal Fate", "stella", "Il suo primo critico ( 100 sul d100) in una role", "", "https://i.imgur.com/5ymnRnn.png", "The night rolled a hundred"],
+  ["Lucky Streak", "stella", "Tre Nocturnal Fate nello stesso mese", "", "https://i.imgur.com/yD2avQj.png", "The night loves you"],
+  ["Cold Case Closed", "pergamena", "Ha risolto un caso dei Cold Cases", "", "https://i.imgur.com/Dh5FY3M.png", "Case closed"],
+  ["Full Passport", "chiave", "Ha timbrato tutti i luoghi del passaporto", "", "https://i.imgur.com/UKKk4Qb.png", "Every corner of the city"],
+  ["Favor Owed", "pergamena", "Ha completato cinque favori della bacheca", "", "https://i.imgur.com/ubWoNlw.png", "Five favors, five debts"],
+  ["Rising Rank", "corona", "\u00c8 arrivato al rango 3 nella sua fazione", "", "https://i.imgur.com/K624ZRQ.png", "Climbing the ranks"],
+  ["Council Seat", "corona", "\u00c8 entrato nel Consiglio della sua fazione ( rango 5)", "", "https://i.imgur.com/WsTbmV9.png", "A seat at the table", "Council Sit"],
+  ["Nightfall Master", "stella", "Ha fatto da master a una quest", "", "https://i.imgur.com/Kzhfzbk.png", "You ran the night", "Night Master"],
+  ["Grave Survivor", "teschio", "\u00c8 sopravvissuto a una grande perdita in gioco ( una ferita mortale o la morte di qualcuno che amava)", "", "https://i.imgur.com/ouAlBXz.png", "You survived a great loss"],
+  ["Hell & Back", "fiamma", "\u00c8 uscito da una maledizione o da un patto d\u2019anima", "", "https://i.imgur.com/lZ1QZTQ.png", "Back from hell"],
+  ["Urban Legend", "corona", "Il suo nome \u00e8 finito tre volte nelle notizie della citt\u00e0", "", "https://i.imgur.com/W24cSNQ.png", "A New Orleans legend"],
+  ["Whitewashed Graves", "stella", "Season I \u00b7 ha giocato la stagione delle tombe aperte", "s", "https://i.imgur.com/mBBVRRQ.png", "Season I \u00b7 the graves opened"],
+  ["Mardi Gras", "stella", "Ha giocato almeno una role durante il Mardi Gras 2027 ( medaglia di stagione)", "s", "https://i.imgur.com/3VT84n2.png", "Let the good times roll"],
+  ["Ognissanti", "stella", "Ha preso parte al finale della prima stagione, a Ognissanti 2027 ( medaglia di stagione)", "s", "https://i.imgur.com/VMbz6Ne.png", "You were there when it ended"]
  ];
  /* ogni medaglia: ['Nome', 'icona di riserva', 'come si ottiene', 's' se di stagione, 'link immagine', 'frase', 'vecchio nome'] */
  function haM(M, m) { return M.indexOf(norm(m[0])) !== -1 || (m[6] ? M.indexOf(norm(m[6])) !== -1 : false); }
  /* Hall of Shame: ['Nome', 'link dell\'immagine PNG', 'frase'] in ordine alfabetico */
  var SHAME = [
-  ["Academic Overkill", 'https://i.imgur.com/D9URvGv.png', "Potrei spiegartelo, hai sei ore?"],
-  ["Accidental Dad", 'https://i.imgur.com/XcbuUJ1.png', "Mi sono distratto cinque minuti"],
-  ["Always Wrong", 'https://i.imgur.com/ZFXRDk1.png', "Nel posto sbagliato, nel momento sbagliato"],
-  ["Anger Management", 'https://i.imgur.com/Kui1fsX.png', "Corso mai frequentato"],
-  ["Asked for It", 'https://i.imgur.com/LlgowmT.png', "Io l\u2019avevo detto"],
-  ["Bad Influence", 'https://i.imgur.com/EZIuTyn.png', "Sono io la pessima idea"],
-  ["Brozonato", 'https://i.imgur.com/ZLzZjl2.png', "Fidanzati? No, bro"],
-  ["Critical Failure", 'https://i.imgur.com/Ej0dqts.png', "Neppure i dadi ti vogliono bene"],
-  ["Drama Magnet", 'https://i.imgur.com/4R3ckM2.png', "Non cerco il dramma, \u00e8 lui che trova me"],
-  ["Emotionally Doomed", 'https://i.imgur.com/5a4rq64.png', "Emotivamente compromesso"],
-  ["Failed Successfully", 'https://i.imgur.com/GzWN4fi.png', "E\u2019 andata male ma con stile"],
-  ["Graveyard Girlie", 'https://i.imgur.com/sw48hq3.png', "Preferisco la compagnia dei morti"],
-  ["Heartbreak Loyalty Card", 'https://i.imgur.com/7mfW2Lh.png', "I knew it would hurt, I chose you anyway"],
-  ["I Can Fix Him", 'https://i.imgur.com/U4LCf9e.png', "Spoiler: no, non potevo"],
-  ["Poor Life Choices", 'https://i.imgur.com/gvji0pI.png', "Una serie di decisioni discutibili"],
-  ["Red Flag CEO", 'https://i.imgur.com/QnVKesr.png', "Non sono una red flag, sono il modello originale"],
-  ["Red Flag Collector", 'https://i.imgur.com/LAT9Urg.png', "Sono decorazioni, vero?"],
-  ["Relationship Pending", 'https://i.imgur.com/pG5067y.png', "Ma quindi stiamo insieme?"],
-  ["Vintage Drama Queen", 'https://i.imgur.com/ycMwm2Y.png', "I\u2019ve been dramatic for centuries"]
+  ["Absolutely Not Jealous", "https://i.imgur.com/Mer2Srr.png", "I\u2019m just asking who they are. Repeatedly.", "Absolute Not Jealous"],
+  ["Academic Overkill", "https://i.imgur.com/y4HnveY.png", "I could explain it. Do you have six hours?"],
+  ["Accidental Confession", "https://i.imgur.com/h2PiN4a.png", "I meant to insult you. That came out wrong."],
+  ["Accidental Dad", "https://i.imgur.com/lgrsgj1.png", "I looked away for five minutes."],
+  ["I Adopted the Class", "https://i.imgur.com/GTweHu3.png", "They\u2019re my students. Apparently, I\u2019d sell my soul for them."],
+  ["Anger Management", "https://i.imgur.com/XZm28XT.png", "Never took the class."],
+  ["Asked for It", "https://i.imgur.com/dKrYjnd.png", "I said this would happen."],
+  ["Bad at Goodbyes", "https://i.imgur.com/60ThWyt.png", "I left. Then I came back. Twice."],
+  ["Bad in a Crisis", "https://i.imgur.com/WiUc7RD.png", "I panicked beautifully.", "Bad in Crisis"],
+  ["Bad Influence", "https://i.imgur.com/SCZ4Z0t.png", "I am the bad idea."],
+  ["Boundary Issues", "https://i.imgur.com/BEFkYIl.png", "I heard \u201cstay away.\u201d I had questions.", "Boundary Issue"],
+  ["Brainrot", "https://i.imgur.com/Xoh2Wjn.png", "My last two brain cells are fighting."],
+  ["Brozoned", "https://i.imgur.com/Vi9YwHY.png", "Dating? No, bro.", "Brozonato"],
+  ["Clown Era", "https://i.imgur.com/rrdgj29.png", "I knew better. I put the makeup on anyway."],
+  ["Complicated", "https://i.imgur.com/51TCbXE.png", "I love them. I\u2019m furious. Pass the coffee."],
+  ["Critical Failure", "https://i.imgur.com/zEpAsUq.png", "Not even the dice love you."],
+  ["Death Postponed", "https://i.imgur.com/nYY0Wna.png", "I was ready to die. He had other plans."],
+  ["Delulu Is the Solulu", "https://i.imgur.com/XSDqGKQ.png", "I have no evidence. I have vibes."],
+  ["Denial Champion", "https://i.imgur.com/8yaimm3.png", "I\u2019m not in love. Next question."],
+  ["Diagnosis: Denial", "https://i.imgur.com/WxLPdAq.png", "I\u2019m happily married. Next question."],
+  ["Do It for the Plot", "https://i.imgur.com/NcFp53k.png", "I knew better. Curiosity won.", "Did It for the Plot"],
+  ["Drama Magnet", "https://i.imgur.com/yHOIqaB.png", "I don\u2019t look for drama. Drama finds me."],
+  ["Emotional Damage", "https://i.imgur.com/iIHEVoq.png", "I\u2019m fine. I\u2019m not."],
+  ["Emotional Hostage", "https://i.imgur.com/L12tYOR.png", "I was fine until I got attached."],
+  ["Emotionally Doomed", "https://i.imgur.com/pzfw6rF.png", "Emotionally compromised. Permanently."],
+  ["Failed Successfully", "https://i.imgur.com/pTdVpxi.png", "It went wrong, but with style."],
+  ["Family Disappointment", "https://i.imgur.com/7QUDzx1.png", "I make the family tree nervous."],
+  ["Gay Panic", "https://i.imgur.com/IoMwywX.png", "I have a wife, a patient and several questions."],
+  ["Ghosted", "https://i.imgur.com/g2ZGvya.png", "Last seen: three weeks ago."],
+  ["Graveyard Girlie", "https://i.imgur.com/H73bLRO.png", "I prefer the company of the dead."],
+  ["Heartbreak Loyalty Card", "https://i.imgur.com/OsVbpJ3.png", "I knew it would hurt. I chose you anyway."],
+  ["I Can Fix Him", "https://i.imgur.com/Qc5AiLq.png", "Spoiler: no, I couldn\u2019t."],
+  ["Jude-Sexual", "https://i.imgur.com/qiRqVT7.png", "My sexuality? Apparently, it\u2019s Jude."],
+  ["Just Vibes", "https://i.imgur.com/D9uyllA.png", "I didn\u2019t think. It shows.", "No Thoughts, Just Vibes"],
+  ["Last Word Enthusiast", "https://i.imgur.com/Ht6lxuK.png", "I could let it go. I won\u2019t."],
+  ["Left Unsupervised", "https://i.imgur.com/xI1NwKv.png", "Five minutes alone. That\u2019s all it took."],
+  ["My Canon Event", "https://i.imgur.com/KUv2Ah6.png", "I knew you\u2019d ruin me. I called it fate."],
+  ["No Survival Instinct", "https://i.imgur.com/LGbxWGU.png", "I saw the danger. I got closer."],
+  ["One Bad Day Away", "https://i.imgur.com/785G4ov.png", "I\u2019m holding it together. Poorly."],
+  ["Overthinking Olympian", "https://i.imgur.com/dQ7qprq.png", "Gold medal in \u201cwhat did they mean.\u201d"],
+  ["Personal Bodyguard", "https://i.imgur.com/3BQIeCI.png", "I\u2019m not following you. I\u2019m going in the same direction."],
+  ["Professional Boundaries", "https://i.imgur.com/m8nQs9W.png", "I know exactly why this is a bad idea. I\u2019m still thinking about it."],
+  ["Professional Ghoster", "https://i.imgur.com/iSrt6DN.png", "I didn\u2019t leave. I just stopped answering."],
+  ["Professional Oversharer", "https://i.imgur.com/ApPlyn1.png", "I said too much. Again."],
+  ["Red Flag CEO", "https://i.imgur.com/fPfEOMl.png", "I\u2019m not a red flag. I\u2019m the original model."],
+  ["Red Flag Collector", "https://i.imgur.com/d9oNK5k.png", "They\u2019re decorations, right?"],
+  ["Relationship Pending", "https://i.imgur.com/CKUyqlq.png", "So\u2026 are we together?"],
+  ["Rizzless", "https://i.imgur.com/0PVtOKz.png", "I tried flirting. They called security."],
+  ["Romantically Indebted", "https://i.imgur.com/x9XhYwe.png", "He saved my life. I\u2019m still mad about it."],
+  ["Situationship Survivor", "https://i.imgur.com/L7Ya5sr.png", "We weren\u2019t dating. It still hurt."],
+  ["Surprise! I Saved You", "https://i.imgur.com/GL2grcu.png", "I saved your life. You\u2019re still mad about it."],
+  ["Tarot Card Security", "https://i.imgur.com/Dbothwr.png", "I brought my cards. I\u2019ll be fine. Probably."],
+  ["Terrible Liar", "https://i.imgur.com/1bxlu6v.png", "I had a story. Then they asked questions.", "Terrible at Lying"],
+  ["Worst Possible Crush", "https://i.imgur.com/8jrduwR.png", "I could\u2019ve liked anyone. I chose them."],
+  ["Worst Timing", "https://i.imgur.com/L1kHtEt.png", "I could\u2019ve stayed quiet. I didn\u2019t."],
+  ["Yes, Dear", "https://i.imgur.com/1PtlPJq.png", "My husband is always right."]
  ];
  /* Signature: ['Nome', 'icona', 'frase', 'colore'] per quelli ancora disegnati dallo script */
  var BADGE = [
-  ['Moon Child', 'luna', 'Born under a bad moon', '#C9B8E8'],
-  ['Bad Decisions Club', 'cuorerotto', 'No regrets. Probably.', '#F07AAE'],
-  ['Caffeine \u0026 Chaos', 'tazza', 'New Orleans survivor', '#D4AF6A'],
-  ['Death\u2019s Favorite', 'teschio', 'Not dead. Yet.', '#D4AF6A'],
-  ['Hell\u2019s Favorite', 'fiamma', 'Made of bad intentions', '#FF8A6B'],
-  ['Blessed Mess', 'scintilla', 'Divinely dysfunctional', '#E8D58A'],
-  ['After Dark', 'calice', 'The night belongs to us', '#F07AAE'],
-  ['Haunted', 'fantasma', 'It\u2019s complicated', '#A7D49B'],
-  ['Academic Victim', 'libro', 'Tulane University', '#A7D49B'],
-  /* da qui in poi con l'immagine: ['Nome', '', 'frase', '', 'link immagine', 'altro nome'] */
-  ["Bad at Feelings", '', "I overthink, I overfeel", '', 'https://i.imgur.com/hFW3QNz.png'],
-  ["Bayou Survivor", '', "Mosquitoes fear my commitment", '', 'https://i.imgur.com/hATFfdE.png'],
-  ["Chaos Agent", '', "A little push in the right wrong direction", '', 'https://i.imgur.com/BPdZbbq.png'],
-  ["City Secrets", '', "Some things are better left in the Quarter", '', 'https://i.imgur.com/WjcEB5I.png'],
-  ["Critical Mess", '', "Maximum impact, minimum control", '', 'https://i.imgur.com/7DtHjvP.png'],
-  ["The Crossroads", '', "A deal away from better judgement", '', 'https://i.imgur.com/zrdGsSH.png', "The Crossroad"],
-  ["Doomed Romance", '', "I knew better, I did it anyway", '', 'https://i.imgur.com/WFQP0ck.png'],
-  ["Ex Files", '', "Closed cases, open wounds, still entertaining", '', 'https://i.imgur.com/0xUsp3D.png'],
-  ["French Quarter", '', "Pretty streets, questionable decisions", '', 'https://i.imgur.com/WMiClDG.png'],
-  ["Ghost Tour", '', "History\u2019s most persistent guests", '', 'https://i.imgur.com/YYUAcz8.png'],
-  ["Heart on Fire", '', "It\u2019s fine, I\u2019m just a little obsessed", '', 'https://i.imgur.com/RMfVYtt.png'],
-  ["Heart Thief", '', "Steals hearts and leaves polite notes", '', 'https://i.imgur.com/xDXTyOX.png'],
-  ["Just Friends", '', "A completely normal amount of tension", '', 'https://i.imgur.com/p1UXG35.png'],
-  ["Kiss of Chaos", '', "One kiss to ruin my plans", '', 'https://i.imgur.com/7ij8PZn.png'],
-  ["Last Call", '', "One more round won\u2019t summon anything\u2026 probably", '', 'https://i.imgur.com/FTPJkPN.png'],
-  ["Love Bites", '', "A little passion. A little peril.", '', 'https://i.imgur.com/yrDpukE.png'],
-  ["Mardi Chaos", '', "Sequins, sins and zero regrets", '', 'https://i.imgur.com/ZQDCDFI.png'],
-  ["Master of Disaster", '', "A well-planned catastrophe", '', 'https://i.imgur.com/OhiyAiW.png'],
-  ["Night Shift", '', "Thrives on caffeine, chaos and moonlight", '', 'https://i.imgur.com/q8xiDVK.png'],
-  ["Red Flag", '', "I see it. I wave it. I still flirt.", '', 'https://i.imgur.com/YFT6qCy.png'],
-  ["Roll for Chaos", '', "Because restraint is boring", '', 'https://i.imgur.com/os2yD7y.png'],
-  ["Still Alive", '', "Against all odds (again)", '', 'https://i.imgur.com/tbVxAgC.png'],
-  ["Toxic Soulmates", '', "Terrible for my sanity, perfect for me", '', 'https://i.imgur.com/XjPUIGA.png'],
-  ["Wrong Turn", '', "Somehow still an adventure", '', 'https://i.imgur.com/uvvmNAE.png'],
-  ["Zero Plan", '', "And it\u2019s working somehow", '', 'https://i.imgur.com/NxQmBQk.png', "Zero Plans"]
+  ["Academic Victim", "libro", "Tulane University", "", "https://i.imgur.com/UeZJL5A.png"],
+  ["After Dark", "calice", "The night belongs to us", "", "https://i.imgur.com/YAHM15T.png"],
+  ["Bad at Feelings", "", "I overthink, I overfeel", "", "https://i.imgur.com/p47zLeu.png"],
+  ["Bad Decisions Club", "cuorerotto", "No regrets. Probably.", "", "https://i.imgur.com/vvMsU3Z.png"],
+  ["Bayou Survivor", "", "Mosquitoes fear my commitment", "", "https://i.imgur.com/e8Bcr1i.png"],
+  ["Blessed Mess", "scintilla", "Divinely dysfunctional", "", "https://i.imgur.com/pXR94Qj.png"],
+  ["Caffeine & Chaos", "tazza", "New Orleans survivor", "", "https://i.imgur.com/s4IzHLe.png"],
+  ["Chaos Agent", "", "A little push in the right wrong direction", "", "https://i.imgur.com/OC4hFvt.png"],
+  ["Chronically Online", "", "I know things. Too many things.", "", "https://i.imgur.com/4KIr6DY.png"],
+  ["City Secrets", "", "Some things are better left in the Quarter", "", "https://i.imgur.com/czNBmxA.png"],
+  ["Critical Mess", "", "Maximum impact, minimum control", "", "https://i.imgur.com/QVpk4Yv.png"],
+  ["Death\u2019s Favorite", "teschio", "Not dead. Yet.", "", "https://i.imgur.com/a92cwFb.png"],
+  ["Doomed Romance", "", "I knew better, I did it anyway", "", "https://i.imgur.com/pEwIvOi.png"],
+  ["Ex Files", "", "Closed cases, open wounds, still entertaining", "", "https://i.imgur.com/RRVQy3f.png"],
+  ["Feral Mode", "", "Civilized until provoked.", "", "https://i.imgur.com/xhtYEUN.png"],
+  ["French Quarter", "", "Pretty streets, questionable decisions", "", "https://i.imgur.com/mizkc3y.png"],
+  ["Gatekeeper", "", "Best spot in town. Not telling.", "", "https://i.imgur.com/nXwmGdh.png"],
+  ["Ghost Tour", "", "History\u2019s most persistent guests", "", "https://i.imgur.com/Cd6FQM2.png"],
+  ["Haunted", "fantasma", "It\u2019s complicated", "", "https://i.imgur.com/0Pcu0hA.png"],
+  ["Heart on Fire", "", "It\u2019s fine, I\u2019m just a little obsessed", "", "https://i.imgur.com/JDsxvhL.png"],
+  ["Heart Thief", "", "Steals hearts and leaves polite notes", "", "https://i.imgur.com/jTCOhL1.png"],
+  ["Hell\u2019s Favorite", "fiamma", "Made of bad intentions", "", "https://i.imgur.com/hpfR77K.png"],
+  ["Just Friends", "", "A completely normal amount of tension", "", "https://i.imgur.com/Che5HSH.png"],
+  ["Kiss of Chaos", "", "One kiss to ruin my plans", "", "https://i.imgur.com/VtvTtaw.png"],
+  ["Last Call", "", "One more round won\u2019t summon anything\u2026 probably", "", "https://i.imgur.com/V7jHN9N.png"],
+  ["Love Bites", "", "A little passion. A little peril.", "", "https://i.imgur.com/iDe8McQ.png"],
+  ["Lowkey Dangerous", "", "Quiet. Polite. Don\u2019t test me.", "", "https://i.imgur.com/ThVWCi1.png"],
+  ["Main Character Energy", "", "The plot follows me.", "", "https://i.imgur.com/6XuOnWT.png"],
+  ["Mardi Chaos", "", "Sequins, sins and zero regrets", "", "https://i.imgur.com/22geNRz.png"],
+  ["Moon Child", "luna", "Born under a bad moon", "", "https://i.imgur.com/zjweDG5.png"],
+  ["Master of Disaster", "", "A well-planned catastrophe", "", "https://i.imgur.com/Wcu4Hap.png"],
+  ["Night Shift", "", "Thrives on caffeine, chaos and moonlight", "", "https://i.imgur.com/uxxSN2b.png"],
+  ["Night Owl", "", "Sleep is for the living.", "", "https://i.imgur.com/kkpjwLC.png"],
+  ["Old Soul", "", "Born in the wrong century. Literally.", "", "https://i.imgur.com/KrH9rQe.png"],
+  ["Red Flag", "", "I see it. I wave it. I still flirt.", "", "https://i.imgur.com/L2RrSt0.png"],
+  ["Roll for Chaos", "", "Because restraint is boring", "", "https://i.imgur.com/2Z7t5Gr.png"],
+  ["Side Quest Enthusiast", "", "I had a mission. I found a better one.", "", "https://i.imgur.com/Syk9NY0.png"],
+  ["Still Alive", "", "Against all odds (again)", "", "https://i.imgur.com/kha2qsS.png"],
+  ["The Crossroads", "", "A deal away from better judgement", "", "https://i.imgur.com/oeA0Nwe.png"],
+  ["Touch Grass", "", "I went outside once. Never again.", "", "https://i.imgur.com/qylk9Qv.png"],
+  ["Toxic Soulmates", "", "Terrible for my sanity, perfect for me", "", "https://i.imgur.com/ubdMoK6.png"],
+  ["Unbothered", "", "I heard. I don\u2019t care.", "", "https://i.imgur.com/yZGUz76.png"],
+  ["Villain Era", "", "I tried being nice. It didn\u2019t work.", "", "https://i.imgur.com/XQqsFxs.png"],
+  ["Wrong Turn", "", "Somehow still an adventure", "", "https://i.imgur.com/9pEknpf.png"],
+  ["Zero Plan", "", "And it\u2019s working somehow", "", "https://i.imgur.com/dbcnOAd.png"]
  ];
  /* ===== fine della parte da modificare ===== */
  var ICONE = {
@@ -1467,7 +1543,7 @@
   var M = elenco(sc, 'nf-medaglie'), B = elenco(sc, 'nf-badge'), S = elenco(sc, 'nf-shame');
   var mieM = MEDAGLIE.filter(function (m) { return haM(M, m); }).length;
   var mieB = BADGE.filter(function (b) { return B.indexOf(norm(b[0])) !== -1 || (b[5] ? B.indexOf(norm(b[5])) !== -1 : false); });
-  var mieS = SHAME.filter(function (b) { return S.indexOf(norm(b[0])) !== -1; });
+  var mieS = SHAME.filter(function (b) { return S.indexOf(norm(b[0])) !== -1 || (b[3] ? S.indexOf(norm(b[3])) !== -1 : false); });
   var box = el('div', 'display:block;width:100%;max-width:900px;margin:14px auto 0;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
   var testa = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
   testa.setAttribute('role', 'button'); testa.setAttribute('tabindex', '0');
