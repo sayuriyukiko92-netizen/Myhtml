@@ -2642,7 +2642,7 @@
 (function () {
  if (/[?&]t=/.test(location.search)) { return; }
  /* ===== da modificare: nome della sezione ( minuscolo) e posizione dell'immagine, la seconda cifra più alta mostra più la parte bassa ===== */
- var POS = { 'regolamenti': 'center 80%', 'ambientazione': 'center 80%', 'anime reclamate': 'center 15%', 'anime oltre il velo': 'center 15%' };
+ var POS = { 'regolamenti': 'center 80%', 'ambientazione': 'center 80%', 'anime reclamate': 'center 0%', 'anime oltre il velo': 'center 15%' };
  /* ===== fine della parte da modificare ===== */
  var PROVA = /targhe=prova/.test(location.search);
  function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
