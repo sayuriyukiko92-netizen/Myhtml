@@ -1396,11 +1396,13 @@
  function haM(M, m) { return M.indexOf(norm(m[0])) !== -1 || (m[6] ? M.indexOf(norm(m[6])) !== -1 : false); }
  /* Hall of Shame: ['Nome', 'link dell\'immagine PNG', 'frase'] in ordine alfabetico */
  var SHAME = [
+  ["Absolutely Fascinating", "https://i.imgur.com/5B7QiTs.png", "I shouldn\u2019t be interested. Please continue.", "Absolute Fascinating"],
+  ["Absolutely Innocent", "https://i.imgur.com/hsI8W6N.png", "I have no idea how that happened.", "Absolute Innocent"],
   ["Absolutely Not Jealous", "https://i.imgur.com/Mer2Srr.png", "I\u2019m just asking who they are. Repeatedly.", "Absolute Not Jealous"],
   ["Academic Overkill", "https://i.imgur.com/y4HnveY.png", "I could explain it. Do you have six hours?"],
   ["Accidental Confession", "https://i.imgur.com/h2PiN4a.png", "I meant to insult you. That came out wrong."],
   ["Accidental Dad", "https://i.imgur.com/lgrsgj1.png", "I looked away for five minutes."],
-  ["I Adopted the Class", "https://i.imgur.com/GTweHu3.png", "They\u2019re my students. Apparently, I\u2019d sell my soul for them."],
+  ["Angelic GPS", "https://i.imgur.com/uPpLUCM.png", "I know where you are. Please don\u2019t ask how."],
   ["Anger Management", "https://i.imgur.com/XZm28XT.png", "Never took the class."],
   ["Asked for It", "https://i.imgur.com/dKrYjnd.png", "I said this would happen."],
   ["Bad at Goodbyes", "https://i.imgur.com/60ThWyt.png", "I left. Then I came back. Twice."],
@@ -1411,6 +1413,7 @@
   ["Brozoned", "https://i.imgur.com/Vi9YwHY.png", "Dating? No, bro.", "Brozonato"],
   ["Clown Era", "https://i.imgur.com/rrdgj29.png", "I knew better. I put the makeup on anyway."],
   ["Complicated", "https://i.imgur.com/51TCbXE.png", "I love them. I\u2019m furious. Pass the coffee."],
+  ["Contractual Attachment", "https://i.imgur.com/M8sP9tM.png", "I sold her my soul. She became a recurring problem."],
   ["Critical Failure", "https://i.imgur.com/zEpAsUq.png", "Not even the dice love you."],
   ["Death Postponed", "https://i.imgur.com/nYY0Wna.png", "I was ready to die. He had other plans."],
   ["Delulu Is the Solulu", "https://i.imgur.com/XSDqGKQ.png", "I have no evidence. I have vibes."],
@@ -1423,16 +1426,20 @@
   ["Emotionally Doomed", "https://i.imgur.com/pzfw6rF.png", "Emotionally compromised. Permanently."],
   ["Failed Successfully", "https://i.imgur.com/pTdVpxi.png", "It went wrong, but with style."],
   ["Family Disappointment", "https://i.imgur.com/7QUDzx1.png", "I make the family tree nervous."],
+  ["Favorite Person Syndrome", "https://i.imgur.com/ZUYI15T.png", "I tried keeping my distance. It didn\u2019t take.", "Favourite Person Syndrome"],
   ["Gay Panic", "https://i.imgur.com/IoMwywX.png", "I have a wife, a patient and several questions."],
   ["Ghosted", "https://i.imgur.com/g2ZGvya.png", "Last seen: three weeks ago."],
   ["Graveyard Girlie", "https://i.imgur.com/H73bLRO.png", "I prefer the company of the dead."],
   ["Heartbreak Loyalty Card", "https://i.imgur.com/OsVbpJ3.png", "I knew it would hurt. I chose you anyway."],
+  ["I Adopted the Class", "https://i.imgur.com/GTweHu3.png", "They\u2019re my students. Apparently, I\u2019d sell my soul for them."],
+  ["I Can Explain", "https://i.imgur.com/ytFcDBD.png", "It\u2019s legal. That\u2019s not the reassuring part, is it?"],
   ["I Can Fix Him", "https://i.imgur.com/Qc5AiLq.png", "Spoiler: no, I couldn\u2019t."],
   ["Jude-Sexual", "https://i.imgur.com/qiRqVT7.png", "My sexuality? Apparently, it\u2019s Jude."],
   ["Just Vibes", "https://i.imgur.com/D9uyllA.png", "I didn\u2019t think. It shows.", "No Thoughts, Just Vibes"],
   ["Last Word Enthusiast", "https://i.imgur.com/Ht6lxuK.png", "I could let it go. I won\u2019t."],
   ["Left Unsupervised", "https://i.imgur.com/xI1NwKv.png", "Five minutes alone. That\u2019s all it took."],
   ["My Canon Event", "https://i.imgur.com/KUv2Ah6.png", "I knew you\u2019d ruin me. I called it fate."],
+  ["No Escape Plan", "https://i.imgur.com/pIqNRbh.png", "I could leave. I\u2019d rather face it with you."],
   ["No Survival Instinct", "https://i.imgur.com/LGbxWGU.png", "I saw the danger. I got closer."],
   ["One Bad Day Away", "https://i.imgur.com/785G4ov.png", "I\u2019m holding it together. Poorly."],
   ["Overthinking Olympian", "https://i.imgur.com/dQ7qprq.png", "Gold medal in \u201cwhat did they mean.\u201d"],
@@ -1445,13 +1452,18 @@
   ["Relationship Pending", "https://i.imgur.com/CKUyqlq.png", "So\u2026 are we together?"],
   ["Rizzless", "https://i.imgur.com/0PVtOKz.png", "I tried flirting. They called security."],
   ["Romantically Indebted", "https://i.imgur.com/x9XhYwe.png", "He saved my life. I\u2019m still mad about it."],
+  ["Selective Honesty", "https://i.imgur.com/xUsIHF1.png", "I didn\u2019t lie. I just delayed the truth."],
   ["Situationship Survivor", "https://i.imgur.com/L7Ya5sr.png", "We weren\u2019t dating. It still hurt."],
   ["Surprise! I Saved You", "https://i.imgur.com/GL2grcu.png", "I saved your life. You\u2019re still mad about it."],
   ["Tarot Card Security", "https://i.imgur.com/Dbothwr.png", "I brought my cards. I\u2019ll be fine. Probably."],
   ["Terrible Liar", "https://i.imgur.com/1bxlu6v.png", "I had a story. Then they asked questions.", "Terrible at Lying"],
+  ["Unsuccessful Small Talk", "https://i.imgur.com/KjIwCqg.png", "I asked about his friends. I tried.", "Unsuccesful Small Talk"],
+  ["Vegetable Negotiator", "https://i.imgur.com/LfjUGlX.png", "I said two leaves of lettuce. I offered compensation."],
+  ["We Need to Talk", "https://i.imgur.com/DgCk2dp.png", "I had concerns. You offered your hand."],
   ["Worst Possible Crush", "https://i.imgur.com/8jrduwR.png", "I could\u2019ve liked anyone. I chose them."],
   ["Worst Timing", "https://i.imgur.com/L1kHtEt.png", "I could\u2019ve stayed quiet. I didn\u2019t."],
-  ["Yes, Dear", "https://i.imgur.com/1PtlPJq.png", "My husband is always right."]
+  ["Yes, Dear", "https://i.imgur.com/1PtlPJq.png", "My husband is always right."],
+  ["You-Centered Universe", "https://i.imgur.com/dNCzcoy.png", "There were other people in the room. I looked for you first.", "You Centered Universe"]
  ];
  /* Signature: ['Nome', 'icona', 'frase', 'colore'] per quelli ancora disegnati dallo script */
  var BADGE = [
