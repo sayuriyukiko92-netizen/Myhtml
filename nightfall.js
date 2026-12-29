@@ -2442,3 +2442,67 @@
  }
  requestAnimationFrame(giro);
 })();
+
+/* Indice dei regolamenti, in cima alla sezione Regolamenti ( ?f=65121319). Un link vuoto mostra «presto» */
+(function () {
+ if (!/[?&]f=65121319(?![0-9])/.test(location.search) || /[?&]t=/.test(location.search) || document.getElementById('nf-indice-reg')) { return; }
+ var G = [
+  ['Leggi subito', 'prima di scrivere la scheda', [
+   ['Regolamento generale', 'le regole del forum, i doppi, il rispetto', '?t=81242126'],
+   ['Regolamento di gioco', 'come si scrive una role e cosa si sa', '?t=81242130'],
+   ['Your First Night', 'i primi passi, dalla scheda alla prima role', '?t=81314811'],
+   ['Guida alla scheda', 'come si compila, campo per campo', '?t=81312830']]],
+  ['Per crescere', 'PE, ranghi e poteri', [
+   ['Punti ed esperienza', 'le caratteristiche e come si spendono i PE', '?t=81312809'],
+   ['I ranghi', 'salire nella fazione e il Consiglio', '?t=81312809#entry685458397'],
+   ['Abilità e talenti', 'le Vie, i talenti, gli Arcani', '?t=81314023'],
+   ['Scontri', 'dadi, ferite, tetto ai bonus', '?t=81312828']]],
+  ['La vita in città', 'soldi, lavoro, case e territori', [
+   ['Denaro', 'i Doubloons e i dollari', '?t=81313960'],
+   ['Lavori', 'stipendi e incarichi', '?t=81315886'],
+   ['Abitazioni', 'comprare o affittare una casa', '?t=81242111'],
+   ['Territori e zone neutrali', 'dove si può combattere e dove no', '?t=81323900']]],
+  ['Magia e patti', 'quando la notte chiede un prezzo', [
+   ['Rituali', 'i rituali delle Vie e la magia proibita', '?t=81323865'],
+   ['Patti', 'i demoni e il prezzo', '?t=81318289'],
+   ['Giuramenti', 'le promesse che uccidono', '?t=81318334']]]
+ ];
+ var css = '#nf-indice-reg{max-width:1100px;margin:14px auto 18px;padding:18px;border:1px solid rgba(229,25,126,.35);background:#0C0A0B;color:#D9CFC4;font:16px/1.4 \'Cormorant Garamond\',Georgia,serif;box-sizing:border-box}'
+  + '#nf-indice-reg *{box-sizing:border-box}'
+  + '.nfi-t{font:500 13px Cinzel,Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:#D4AF6A;text-align:center;margin:0 0 2px}'
+  + '.nfi-s{text-align:center;font-style:italic;color:#A89C90;margin:0 0 14px}'
+  + '.nfi-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}'
+  + '.nfi-c{border:1px solid rgba(201,163,94,.22);padding:12px;background:#110D0F}'
+  + '.nfi-c h4{margin:0 0 8px;font:600 12px Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#E5197E}'
+  + '.nfi-c h4 small{display:block;margin-top:2px;font:italic 13px \'Cormorant Garamond\',Georgia,serif;letter-spacing:0;text-transform:none;color:#8F857B}'
+  + '.nfi-c a,.nfi-c span.nfi-x{display:block;padding:6px 0;border-top:1px solid rgba(201,163,94,.12);text-decoration:none}'
+  + '.nfi-c a b,.nfi-c span.nfi-x b{display:block;font:600 13px Cinzel,Georgia,serif;letter-spacing:.06em;color:#F2E6D6}'
+  + '.nfi-c a i,.nfi-c span.nfi-x i{display:block;font-size:14px;color:#A89C90}'
+  + '.nfi-c a:hover b{color:#B6FF3B}'
+  + '.nfi-c span.nfi-x{opacity:.5}.nfi-c span.nfi-x b:after{content:\' \\b7  presto\';font-size:10px;color:#B6FF3B}'
+  + '@media(max-width:900px){.nfi-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.nfi-g{grid-template-columns:minmax(0,1fr)}#nf-indice-reg{padding:12px}}';
+ function el(t, c, x) { var e = document.createElement(t); if (c) { e.className = c; } if (x) { e.textContent = x; } return e; }
+ function via() {
+  if (document.getElementById('nf-indice-reg')) { return; }
+  var st = el('style'); st.textContent = css; document.head.appendChild(st);
+  var box = el('div'); box.id = 'nf-indice-reg';
+  box.appendChild(el('div', 'nfi-t', 'Indice dei regolamenti'));
+  box.appendChild(el('div', 'nfi-s', 'Comincia dalla prima colonna, il resto leggilo quando ti serve'));
+  var g = el('div', 'nfi-g');
+  G.forEach(function (c) {
+   var k = el('div', 'nfi-c'), h = el('h4', '', c[0]); h.appendChild(el('small', '', c[1])); k.appendChild(h);
+   c[2].forEach(function (r) {
+    var a = r[2] ? el('a') : el('span', 'nfi-x');
+    if (r[2]) { a.href = r[2]; }
+    a.appendChild(el('b', '', r[0])); a.appendChild(el('i', '', r[1])); k.appendChild(a);
+   });
+   g.appendChild(k);
+  });
+  box.appendChild(g);
+  var dove = document.querySelector('.big_list, .mainbg, .mback, #forum, .forum');
+  if (dove && dove.parentNode) { dove.parentNode.insertBefore(box, dove); }
+  else { var nav = document.querySelector('.nav'); if (nav && nav.parentNode) { nav.parentNode.insertBefore(box, nav.nextSibling); } else { document.body.insertBefore(box, document.body.firstChild); } }
+  if (/indice=prova/.test(location.search)) { box.style.outline = '2px dashed #B6FF3B'; box.appendChild(el('div', 'nfi-s', 'Messo prima di: ' + (dove ? (dove.tagName + '.' + dove.className) : 'nessun elemento trovato'))); }
+ }
+ if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', via); } else { via(); }
+})();
