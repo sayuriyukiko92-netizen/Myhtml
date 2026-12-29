@@ -1692,7 +1692,9 @@
  var sc = document.querySelector('.nfsc');
  if (!sc) { return; }
  /* ===== da modificare: le sezioni delle role e quanti giorni guardare indietro ===== */
- var SEZIONI = ['65121289', '65121305', '65121290', '65121291', '65121293', '65121296', '65121297', '65121298', '65121299'];
+ var SEZIONI = ['65121289', '65121305', '65121290', '65121291', '65121293', '65121296', '65121297', '65121298', '65121299', '65124314', '65124012', '65124109', '65124010', '65121453', '65121712', '65124013', '65124014'];
+ /* quante role recenti aprire per cercare il PG tra chi ha scritto, quando il nome non è nel titolo o nell'ultimo post */
+ var APRI = 30;
  var GIORNI = 60, FERMA = 7;
  /* ===== fine della parte da modificare ===== */
  function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
@@ -1741,8 +1743,18 @@
  }
  function via() {
   setTimeout(metti, 30);
-  Promise.all(SEZIONI.map(function (f) { return leggi('/?f=' + f); })).then(function (docs) {
-   var visti = {}, L = [], limite = Date.now() - GIORNI * 864e5;
+  var gia = {}; SEZIONI.forEach(function (f) { gia[f] = 1; });
+  function sezione(f, sotto) {
+   return leggi('/?f=' + f).then(function (d) {
+    if (!d) { return []; }
+    var nuove = [];
+    if (!sotto) { d.querySelectorAll('a[href*="f="]').forEach(function (a) { var m = /[?&]f=(\d+)/.exec(a.getAttribute('href') || ''); if (m && !gia[m[1]]) { gia[m[1]] = 1; nuove.push(m[1]); } }); }
+    return Promise.all(nuove.map(function (x) { return sezione(x, 1); })).then(function (l) { var r = [d]; l.forEach(function (x) { r = r.concat(x); }); return r; });
+   });
+  }
+  Promise.all(SEZIONI.map(function (f) { return sezione(f, 0); })).then(function (ll) {
+   var docs = []; ll.forEach(function (x) { docs = docs.concat(x); });
+   var visti = {}, L = [], D = [], limite = Date.now() - GIORNI * 864e5;
    docs.forEach(function (d) {
     if (!d) { return; }
     var a = d.querySelectorAll('a[href*="t="]');
@@ -1751,14 +1763,23 @@
      if (!m) { continue; } if (h.indexOf('st=') !== -1 || h.indexOf('view=') !== -1) { continue; }
      var t = tx(a[i]); if (t.length < 2 || visti[m[1]]) { continue; }
      var r = riga(a[i]), testo = norm(r.textContent || '');
-     if (!parola.test(testo)) { continue; }
      var ms = quando(r.textContent || ''); if (ms && ms < limite) { continue; }
      visti[m[1]] = 1;
+     var dubbio = !parola.test(testo);
      var desc = r.querySelector('.desc, .description, .topic-desc, span.desc'); 
      var prof = r.querySelectorAll('a[href*="MID="]'), ultimo = prof.length ? tx(prof[prof.length - 1]) : '';
-     L.push({ id: m[1], titolo: t, sotto: desc ? tx(desc) : '', ultimo: ultimo, ms: ms, tocca: ultimo ? norm(ultimo).indexOf(primo) === -1 : false });
+     var x = { id: m[1], titolo: t, sotto: desc ? tx(desc) : '', ultimo: ultimo, ms: ms, tocca: ultimo ? norm(ultimo).indexOf(primo) === -1 : false };
+     if (dubbio) { D.push(x); } else { L.push(x); }
     }
    });
+   D.sort(function (x, y) { return (y.ms || 0) - (x.ms || 0); });
+   return Promise.all(D.slice(0, APRI).map(function (x) {
+    return Promise.all([leggi('/?t=' + x.id), leggi('/?t=' + x.id + String.fromCharCode(38) + 'view=getlastpost')]).then(function (p) {
+     var c = false; p.forEach(function (d) { if (!d) { return; } d.querySelectorAll('a[href*="MID="]').forEach(function (a) { if (parola.test(norm(tx(a)))) { c = true; } }); });
+     if (c) { L.push(x); }
+    });
+   })).then(function () { return L; });
+  }).then(function (L) {
    L.sort(function (x, y) { if (x.tocca !== y.tocca) { return x.tocca ? -1 : 1; } return (x.ms || 0) - (y.ms || 0); });
    var n = L.filter(function (x) { return x.tocca; }).length;
    titolo.textContent = 'LE ROLE DI ' + nome.split(' ')[0].toUpperCase() + ' \u00b7 ' + (L.length === 0 ? 'NESSUNA APERTA' : (n === 0 ? 'NESSUNA TOCCA A TE' : (n === 1 ? '1 TOCCA A TE' : n + ' TOCCA A TE')));
@@ -2517,4 +2538,83 @@
   if (/indice=prova/.test(location.search)) { box.style.outline = '2px dashed #B6FF3B'; box.appendChild(el('div', 'nfi-s', 'Messo prima di: ' + (dove ? (dove.tagName + '.' + dove.className) : 'nessun elemento trovato'))); }
  }
  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', via); } else { via(); }
+})();
+
+/* ===== Compleanni: nella scheda di un PG, i compleanni dei PG scelti a mano qui sotto ( e del PG stesso), dal più vicino ===== */
+(function () {
+ var sc = document.querySelector('.nfsc');
+ if (!sc || document.getElementById('nf-compleanni')) { return; }
+ /* ===== da modificare: per ogni tuo PG ( basta il nome, come nella scheda) i PG di cui vuoi il compleanno, con il legame e la data giorno.mese.anno; quanti giorni contano come «in arrivo» ===== */
+ var LISTA = {
+  'Perseus Ace Carrol': [['Noah Deveraux', 'relazione complicata', '4.04.2005']],
+  'Odile Genevieve Buchard': [['James Shane Wolff', 'compagno', '21.08.1988']],
+  'Lazarus Cineris Whitmore': [['Sterling Lagrange', 'paziente', '24.05.1999']],
+  'Blake Mayers': [['Poe Auvray', 'fidanzato', '16.01.2007']],
+  'Caleb Wyatt MacNillan': [['Kieran Faulkner Meadows', 'migliore amico', '18.12.2007']],
+  'Caspian Asperis Rozier': [['Lucien Héroux', 'protetto', '20.01.2011']],
+  'Ezekiel Nerjaku': [['Leander Caldwell', 'bro-danzato?', '30.07.2008']],
+  'Matthew Metatron Collins': [['Hansel Winther', 'compagno', '26.09.2005']],
+  'Hyde Erike Müller': [['Victor Dunst', 'amante', '29.10.2003']],
+  'Jabari Kovu Toussaint': [['Nazir Toussaint', 'compagno', '02.11.1989']],
+  'Ravi Anand Sahni': [['Cosmo Rhodes Morvant', 'amico', '08.06.2009']]
+ };
+ var ARRIVO = 30;
+ /* ===== fine della parte da modificare ===== */
+ function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
+ function el(t, css, testo) { var e = document.createElement(t); if (css) { e.style.cssText = imp(css); } if (testo) { e.textContent = testo; } return e; }
+ function tx(e) { return e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+ function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+ function nascita(s) {
+  var t = tx(s.querySelector('.nfsc-val')), m = /(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{3,4})/.exec(t);
+  return m ? { g: parseInt(m[1], 10), m: parseInt(m[2], 10), a: parseInt(m[3], 10) } : null;
+ }
+ var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+ function prossimo(n) {
+  var o = new Date(); o.setHours(0, 0, 0, 0);
+  var d = new Date(o.getFullYear(), n.m - 1, n.g); if (d < o) { d = new Date(o.getFullYear() + 1, n.m - 1, n.g); }
+  return { tra: Math.round((d - o) / 864e5), anni: d.getFullYear() - n.a, data: n.g + ' ' + MESI[n.m - 1] };
+ }
+ var mio = tx(sc.querySelector('.nfsc-name'));
+ if (!mio || mio.charAt(0) === '[') { return; }
+ var LEG = [], prima = norm(mio).split(' ')[0];
+ for (var k in LISTA) { if (norm(k).split(' ').indexOf(prima) !== -1) { LISTA[k].forEach(function (x) { var m = /(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{3,4})/.exec(x[2] || ''); if (m) { LEG.push({ nome: x[0], rel: x[1] || '', n: { g: parseInt(m[1], 10), m: parseInt(m[2], 10), a: parseInt(m[3], 10) } }); } }); } }
+ if (!LEG.length) { return; }
+
+ var box = el('div', 'display:block;width:100%;max-width:900px;margin:0 auto 14px;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;text-align:left;');
+ box.id = 'nf-compleanni';
+ var testa = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
+ testa.setAttribute('role', 'button'); testa.setAttribute('tabindex', '0');
+ var titolo = el('span', 'font:500 11px Cinzel,Georgia,serif;letter-spacing:3px;color:#C9A35E;', 'COMPLEANNI \u00b7 CERCO\u2026');
+ var frec = el('span', 'font-size:13px;color:#a08a96;', 'apri');
+ testa.appendChild(titolo); testa.appendChild(frec);
+ var corpo = el('div', 'display:none;padding:4px 16px 12px;border-top:1px solid #3a1f2c;');
+ function apri() { var c = corpo.style.display === 'none'; corpo.style.display = c ? 'block' : 'none'; frec.textContent = c ? 'chiudi' : 'apri'; }
+ testa.onclick = apri; testa.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } };
+ box.appendChild(testa); box.appendChild(corpo);
+ sc.parentNode.insertBefore(box, sc);
+
+ var R = [], n0 = nascita(sc);
+ if (n0) { R.push({ nome: mio, rel: 'il tuo personaggio', p: prossimo(n0), href: '' }); }
+ LEG.forEach(function (l) { R.push({ nome: l.nome, rel: l.rel, p: prossimo(l.n), href: '' }); });
+ Promise.resolve().then(function () {
+  R.sort(function (a, b) { return a.p.tra - b.p.tra; });
+  var vicini = R.filter(function (x) { return x.p.tra !== Math.max(x.p.tra, ARRIVO + 1); });
+  var oggi = R.filter(function (x) { return x.p.tra === 0; });
+  if (oggi.length) { titolo.textContent = 'COMPLEANNI \u00b7 OGGI ' + oggi.map(function (x) { return x.nome.split(' ')[0].toUpperCase(); }).join(', '); titolo.style.cssText += ';color:#B6FF3B !important;text-shadow:0 0 8px #B6FF3B !important'; }
+  else if (vicini.length) { titolo.textContent = 'COMPLEANNI \u00b7 ' + vicini.length + ' NEI PROSSIMI ' + ARRIVO + ' GIORNI'; titolo.style.cssText += ';color:#E5197E !important'; }
+  else { titolo.textContent = 'COMPLEANNI \u00b7 NESSUNO NEI PROSSIMI ' + ARRIVO + ' GIORNI'; }
+  if (!R.length) { corpo.appendChild(el('div', 'font:italic 14px Georgia,serif;color:#a08a96;padding:8px 0;', 'Nessuna data di nascita trovata.')); }
+  R.forEach(function (x) {
+   var v = x.p.tra !== Math.max(x.p.tra, ARRIVO + 1), r = el(x.href ? 'a' : 'div', 'display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #2c1a23;text-decoration:none;color:inherit;');
+   if (x.href) { r.href = x.href; }
+   var c = el('span', 'flex:1;min-width:0;display:block;');
+   c.appendChild(el('span', 'display:block;font:15px Georgia,serif;color:#F2E6D6;', x.nome));
+   c.appendChild(el('span', 'display:block;font:italic 13px Georgia,serif;color:#a08a96;', (x.rel ? x.rel + ' \u00b7 ' : '') + x.p.data + ', compie ' + x.p.anni + ' anni'));
+   r.appendChild(c);
+   var q = x.p.tra === 0 ? 'oggi' : (x.p.tra === 1 ? 'domani' : 'tra ' + x.p.tra + ' giorni');
+   r.appendChild(el('span', 'flex:none;font:700 9px Cinzel,Georgia,serif;letter-spacing:.15em;padding:4px 10px;border-radius:99px;white-space:nowrap;border:1px solid ' + (v ? '#E5197E' : '#4a3540') + ';color:' + (x.p.tra === 0 ? '#B6FF3B' : (v ? '#E5197E' : '#8f7f88')) + ';', q.toUpperCase()));
+   corpo.appendChild(r);
+  });
+
+ });
 })();
