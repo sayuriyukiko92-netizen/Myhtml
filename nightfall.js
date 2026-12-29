@@ -1694,7 +1694,7 @@
  /* ===== da modificare: le sezioni delle role e quanti giorni guardare indietro ===== */
  var SEZIONI = ['65121289', '65121305', '65121290', '65121291', '65121293', '65121296', '65121297', '65121298', '65121299', '65124314', '65124012', '65124109', '65124010', '65121453', '65121712', '65124013', '65124014'];
  /* quante role recenti aprire per cercare il PG tra chi ha scritto, quando il nome non è nel titolo o nell'ultimo post */
- var APRI = 30;
+ var APRI = 40;
  var GIORNI = 60, FERMA = 7;
  /* ===== fine della parte da modificare ===== */
  function imp(c) { return String(c).split(';').map(function (x) { x = x.trim(); if (!x) { return ''; } return x.indexOf('!important') === -1 ? x + ' !important' : x; }).filter(function (x) { return x.length !== 0; }).join(';'); }
@@ -1722,6 +1722,13 @@
  if (!nome || nome.charAt(0) === '[') { return; }
  var primo = norm(nome).split(' ')[0];
  var parola = new RegExp('(^|[^a-z0-9])' + primo.replace(/[^a-z0-9]/g, '') + '([^a-z0-9]|$)');
+ var pn = norm(nome).split(' ').map(function (w) { return w.replace(/[^a-z0-9]/g, ''); }).filter(function (w) { return w.length > 2; });
+ if (pn.length > 1) { pn.pop(); }
+ var alias = new RegExp('(^|[^a-z0-9])(' + pn.join('|') + ')([^a-z0-9]|$)');
+ function mid(z) { return (/MID=(\d+)/.exec(z.getAttribute('href') || '') || [])[1] || ''; }
+ /* l'account che ha postato la scheda: l'ultimo link a un profilo prima della scheda */
+ var MIO = '';
+ document.querySelectorAll('a[href*="MID="]').forEach(function (z) { if (sc.compareDocumentPosition(z) === Node.DOCUMENT_POSITION_PRECEDING) { MIO = mid(z) || MIO; } });
 
  var box = el('div', 'display:block;width:100%;max-width:900px;margin:0 auto 14px;box-sizing:border-box;background:linear-gradient(180deg,#1f0e16,#140a0f);border:1px solid #6c2945;border-radius:0;box-shadow:inset 0 0 0 1px rgba(201,163,94,.12),0 6px 18px rgba(0,0,0,.45);font-family:Georgia,serif;color:#E8DCCB;overflow:hidden;text-align:left;');
  var testa = el('div', 'cursor:pointer;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;');
@@ -1744,15 +1751,19 @@
  function via() {
   setTimeout(metti, 30);
   var gia = {}; SEZIONI.forEach(function (f) { gia[f] = 1; });
-  function sezione(f, sotto) {
+  var PROVA = /role=prova/.test(location.search), LOG = [];
+  var CASA = new RegExp('^\\W*(casa|maison|villa|stanza|appartamento|attico|loft|cottage|house|room|suite|dimora|residenza)\\b', 'i');
+  function sezione(f, sotto, radice) {
+   radice = radice || f;
    return leggi('/?f=' + f).then(function (d) {
-    if (!d) { return []; }
+    if (!d) { LOG.push('f=' + f + ' non letta'); return []; }
+    d.nfRadice = radice; d.nfF = f;
     var nuove = [];
     if (!sotto) { d.querySelectorAll('a[href*="f="]').forEach(function (a) { var m = /[?&]f=(\d+)/.exec(a.getAttribute('href') || ''); if (m && !gia[m[1]]) { gia[m[1]] = 1; nuove.push(m[1]); } }); }
-    return Promise.all(nuove.map(function (x) { return sezione(x, 1); })).then(function (l) { var r = [d]; l.forEach(function (x) { r = r.concat(x); }); return r; });
+    return Promise.all(nuove.map(function (x) { return sezione(x, 1, radice); })).then(function (l) { var r = [d]; l.forEach(function (x) { r = r.concat(x); }); return r; });
    });
   }
-  Promise.all(SEZIONI.map(function (f) { return sezione(f, 0); })).then(function (ll) {
+  Promise.all(SEZIONI.map(function (f) { return sezione(f, 0, f); })).then(function (ll) {
    var docs = []; ll.forEach(function (x) { docs = docs.concat(x); });
    var visti = {}, L = [], D = [], limite = Date.now() - GIORNI * 864e5;
    docs.forEach(function (d) {
@@ -1762,21 +1773,28 @@
      var h = a[i].getAttribute('href') || '', m = /[?&]t=(\d+)/.exec(h);
      if (!m) { continue; } if (h.indexOf('st=') !== -1 || h.indexOf('view=') !== -1) { continue; }
      var t = tx(a[i]); if (t.length < 2 || visti[m[1]]) { continue; }
-     var r = riga(a[i]), testo = norm(r.textContent || '');
+     if (d.nfRadice === '65121453' && CASA.test(t)) { continue; }
+     var r = riga(a[i]), cp = r.cloneNode(true); cp.querySelectorAll('a[href*="MID="]').forEach(function (z) { z.parentNode.removeChild(z); }); var parti = [], w = document.createTreeWalker(cp, NodeFilter.SHOW_TEXT); while (w.nextNode()) { parti.push(w.currentNode.nodeValue); } var testo = norm(parti.join(' '));
      var ms = quando(r.textContent || ''); if (ms && ms < limite) { continue; }
      visti[m[1]] = 1;
-     var dubbio = !parola.test(testo);
+     var dubbio = !alias.test(testo); d.nfN = (d.nfN || 0) + 1;
+     if (PROVA && d.nfN !== Math.max(d.nfN, 6)) { LOG.push('f=' + d.nfF + ' \u00b7 ' + (dubbio ? 'no' : 'S\u00cc') + ' \u00b7 ' + testo.slice(0, 160)); }
      var desc = r.querySelector('.desc, .description, .topic-desc, span.desc'); 
-     var prof = r.querySelectorAll('a[href*="MID="]'), ultimo = prof.length ? tx(prof[prof.length - 1]) : '';
-     var x = { id: m[1], titolo: t, sotto: desc ? tx(desc) : '', ultimo: ultimo, ms: ms, tocca: ultimo ? norm(ultimo).indexOf(primo) === -1 : false };
+     var prof = r.querySelectorAll('a[href*="MID="]'), ultimo = prof.length ? tx(prof[prof.length - 1]) : '', umid = prof.length ? mid(prof[prof.length - 1]) : '';
+     var x = { id: m[1], titolo: t, sotto: desc ? tx(desc) : '', ultimo: ultimo, ms: ms, tocca: MIO ? (umid ? umid !== MIO : false) : (ultimo ? !alias.test(norm(ultimo)) : false) };
      if (dubbio) { D.push(x); } else { L.push(x); }
     }
    });
    D.sort(function (x, y) { return (y.ms || 0) - (x.ms || 0); });
+   if (PROVA) { docs.forEach(function (d) { LOG.push('sezione f=' + d.nfF + ' \u00b7 role recenti ' + (d.nfN || 0)); }); LOG.push('trovate dal titolo o dal sottotitolo: ' + L.length + ' \u00b7 da aprire: ' + D.length + ' ( ne apro ' + Math.min(D.length, APRI) + ')'); }
    return Promise.all(D.slice(0, APRI).map(function (x) {
-    return Promise.all([leggi('/?t=' + x.id), leggi('/?t=' + x.id + String.fromCharCode(38) + 'view=getlastpost')]).then(function (p) {
-     var c = false; p.forEach(function (d) { if (!d) { return; } d.querySelectorAll('a[href*="MID="]').forEach(function (a) { if (parola.test(norm(tx(a)))) { c = true; } }); });
+    return leggi('/?t=' + x.id).then(function (d) {
+     if (!d) { return; }
+     var pezzi = [d.title || ''], md = d.querySelector('meta[name="description"]'); if (md) { pezzi.push(md.getAttribute('content') || ''); }
+     d.querySelectorAll('[class*="desc"], [class*="subtitle"], [class*="sottotit"], .mtitle, h1, h2').forEach(function (z) { if (!z.closest('.post, .color, td.right, .nfsc')) { pezzi.push(tx(z)); } });
+     var testa = pezzi.join(' \u00b7 '), c = alias.test(norm(testa));
      if (c) { L.push(x); }
+     if (PROVA) { LOG.push('aperta «' + x.titolo + '» \u00b7 ' + (c ? 'TROVATO' : 'no') + ' \u00b7 ho letto: ' + testa.slice(0, 220)); }
     });
    })).then(function () { return L; });
   }).then(function (L) {
@@ -1784,6 +1802,7 @@
    var n = L.filter(function (x) { return x.tocca; }).length;
    titolo.textContent = 'LE ROLE DI ' + nome.split(' ')[0].toUpperCase() + ' \u00b7 ' + (L.length === 0 ? 'NESSUNA APERTA' : (n === 0 ? 'NESSUNA TOCCA A TE' : (n === 1 ? '1 TOCCA A TE' : n + ' TOCCA A TE')));
    corpo.textContent = '';
+   if (PROVA) { box.style.outline = '2px dashed #B6FF3B'; corpo.style.setProperty('display', 'block', 'important'); LOG.forEach(function (r) { corpo.appendChild(el('div', 'font:12px Georgia,serif;color:#B6FF3B;padding:2px 0;', r)); }); }
    if (L.length === 0) { corpo.appendChild(el('div', 'font:italic 14px Georgia,serif;color:#a08a96;padding:10px 0;', 'Nessuna role aperta negli ultimi ' + GIORNI + ' giorni. La citt\u00e0 aspetta')); return; }
    L.forEach(function (x) {
     var g = x.ms ? giorni(x.ms) : 0, rosso = x.tocca && g > FERMA, col = x.tocca ? '#E5197E' : '#a08a96';
@@ -2617,4 +2636,45 @@
   });
 
  });
+})();
+
+/* ===== Targhe delle sezioni: tutte alte come la più alta ( La soglia) e, per alcune, l'immagine spostata per non tagliare il soggetto ===== */
+(function () {
+ if (/[?&]t=/.test(location.search)) { return; }
+ /* ===== da modificare: nome della sezione ( minuscolo) e posizione dell'immagine, la seconda cifra più alta mostra più la parte bassa ===== */
+ var POS = { 'regolamenti': 'center 80%', 'ambientazione': 'center 80%', 'anime reclamate': 'center 15%', 'anime oltre il velo': 'center 15%' };
+ /* ===== fine della parte da modificare ===== */
+ var PROVA = /targhe=prova/.test(location.search);
+ function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+ function via() {
+  var T = [];
+  document.querySelectorAll('a[href*="f="]').forEach(function (a) {
+   if (/[?&]t=/.test(a.getAttribute('href') || '')) { return; }
+   var nome = norm(a.textContent); if (nome.length < 3) { return; }
+   var e = a, img = null;
+   for (var i = 0; i !== 8; i++) {
+    e = e.parentElement; if (!e || e === document.body) { return; }
+    var bg = getComputedStyle(e).backgroundImage;
+    if (e.offsetHeight > 300) { return; }
+    if (bg && bg.indexOf('url(') !== -1 && e.offsetWidth !== Math.min(e.offsetWidth, 400)) { break; }
+    var im = e.querySelector('img'); if (im && im.offsetWidth !== Math.min(im.offsetWidth, 400)) { img = im; break; }
+   }
+   if (!e || e === document.body) { return; }
+   for (var k = 0; k !== T.length; k++) { if (T[k].e === e) { return; } }
+   T.push({ e: e, img: img, nome: nome });
+  });
+  if (!T.length) { if (PROVA) { alert('Targhe: nessuna trovata'); } return; }
+  var alta = 0; T.forEach(function (t) { alta = Math.max(alta, t.e.offsetHeight); });
+  T.forEach(function (t) {
+   t.e.style.setProperty('min-height', alta + 'px', 'important'); t.e.style.setProperty('box-sizing', 'border-box', 'important');
+   var p = POS[t.nome];
+   if (p) {
+    if (t.img) { t.img.style.setProperty('object-fit', 'cover', 'important'); t.img.style.setProperty('object-position', p, 'important'); }
+    else { t.e.style.setProperty('background-position', p, 'important'); }
+   }
+   if (PROVA) { t.e.style.outline = '2px dashed #B6FF3B'; }
+  });
+  if (PROVA) { alert('Targhe trovate: ' + T.length + '\nAltezza: ' + alta + ' px\n' + T.map(function (t) { return t.nome + ' · ' + t.e.tagName + '.' + t.e.className + (t.img ? ' ( immagine)' : ' ( sfondo)'); }).join('\n')); }
+ }
+ if (document.readyState === 'complete') { via(); } else { window.addEventListener('load', via); }
 })();
