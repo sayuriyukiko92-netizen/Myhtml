@@ -2678,3 +2678,22 @@
  }
  if (document.readyState === 'complete') { via(); } else { window.addEventListener('load', via); }
 })();
+
+/* ===== Lettere ( .nf-let): carta nera, inchiostro chiaro, Special Elite e La Belle Aurore, sigillo di ceralacca vero. Vale su desktop e mobile ===== */
+(function () {
+ if (document.getElementById('nf-let-css')) { return; }
+ /* ===== da modificare: l'immagine del sigillo ===== */
+ var SIGILLO = 'https://upload.forumfree.net/i/ff14175226/Sigillo%20di%20ceralacca%20rosso%20con%20giglio%20in%20rilievo.png';
+ /* ===== fine della parte da modificare ===== */
+ var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Special+Elite&family=La+Belle+Aurore&display=swap'; document.head.appendChild(f);
+ var st = document.createElement('style'); st.id = 'nf-let-css';
+ st.textContent = '.nf-let{position:relative !important;max-width:520px !important;margin:22px auto 40px !important;padding:34px 38px 44px !important;background:#1B1517 !important;border:1px solid #3a2c30 !important;border-radius:3px !important;box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 0 60px rgba(0,0,0,.55) !important;font:15px/1.7 \'Special Elite\',monospace !important;color:#E8DCC8 !important;text-align:left !important;box-sizing:border-box !important}'
+  + '.nf-let>br{display:none !important}'
+  + '.nf-let-data{text-align:right !important;font:13px \'Special Elite\',monospace !important;color:#A8998A !important}'
+  + '.nf-let-a{margin:16px 0 8px !important;font:28px/1.3 \'La Belle Aurore\',cursive !important;color:#F2E6D6 !important;text-transform:none !important;letter-spacing:0 !important}'
+  + '.nf-let-txt{font:15px/1.7 \'Special Elite\',monospace !important;color:#E8DCC8 !important}'
+  + '.nf-let-firma{margin-top:18px !important;text-align:right !important;font:32px/1.2 \'La Belle Aurore\',cursive !important;font-style:normal !important;color:#F2E6D6 !important}'
+  + '.nf-let::after{content:\'\' !important;position:absolute !important;right:26px !important;bottom:-34px !important;width:78px !important;height:78px !important;line-height:normal !important;border-radius:0 !important;background:url("' + SIGILLO + '") center/contain no-repeat !important;color:transparent !important;font-size:0 !important;transform:rotate(-8deg) !important;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6)) !important}'
+  + '@media (max-width:600px){.nf-let{padding:26px 22px 40px !important}.nf-let::after{width:62px !important;height:62px !important;right:16px !important;bottom:-28px !important}}';
+ document.head.appendChild(st);
+})();
